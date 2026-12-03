@@ -655,10 +655,11 @@ body.ingame .tabs{display:none}
 <script>
 /* DART 5 als eigenständige App: Speicherung im Gerät + Synchronisation über Firebase (Sync-Code verbindet Tablet und Handy) */
 (function(){const cfg={"apiKey": "AIzaSyD-pc_cVDkRvFKmc-fibCA6bK98a7pmWMY", "authDomain": "dart5-6abbc.firebaseapp.com", "projectId": "dart5-6abbc", "storageBucket": "dart5-6abbc.firebasestorage.app", "messagingSenderId": "180258054248", "appId": "1:180258054248:web:8d55a7d42fa91245851bdd"},K='d5sync';
+  const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'');
   const gen=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='D5-';for(let i=0;i<8;i++){if(i===4)s+='-';s+=a[Math.floor(Math.random()*a.length)];}return s;};
-  try{const q=new URLSearchParams(location.search).get('sync');if(q&&q.length>=8)localStorage.setItem(K,q.trim().toUpperCase());}catch(e){}
-  let code=localStorage.getItem(K);if(!code){code=gen();localStorage.setItem(K,code);}
-  window.D5SA={code:()=>code,setCode:c=>{localStorage.setItem(K,String(c).trim().toUpperCase());location.reload();}};
+  try{const q=new URLSearchParams(location.search).get('sync');if(q&&q.length>=8)localStorage.setItem(K,norm(q));}catch(e){}
+  let code=norm(localStorage.getItem(K));if(!code){code=gen();}localStorage.setItem(K,code);
+  window.D5SA={code:()=>code,setCode:c=>{localStorage.setItem(K,norm(c));location.reload();}};
   let ready=null;const init=()=>ready||(ready=(async()=>{if(!window.firebase)throw new Error('offline');firebase.initializeApp(cfg);await firebase.auth().signInAnonymously();const fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true});}catch(e){}return fs;})());
   const rd=s=>{try{return JSON.parse(s.data().j||'null');}catch(e){return null;}};
   const wrap=fs=>({doc:p=>({get:async()=>{const s=await fs.doc(p).get();const d=s.exists?rd(s):null;return{exists:d!=null,data:()=>d};},set:d=>fs.doc(p).set({j:JSON.stringify(d),ts:Date.now()}),delete:()=>fs.doc(p).delete()}),
