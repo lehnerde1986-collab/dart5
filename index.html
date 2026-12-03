@@ -644,6 +644,7 @@ body.ingame .tabs{display:none}
 .skb .skh>span,.skb .skh i{text-shadow:0 0 3px #000,0 1px 3px #000,0 0 8px #000a}
 .pro em .oomm{display:block;font:600 10px var(--num);color:var(--mute);margin-top:2px}
 .dcard h2{margin:0 0 8px}.sccode{font:700 26px/1.2 var(--num);letter-spacing:2px;text-align:center;background:var(--p2);border-radius:12px;padding:12px;margin:6px 0 10px;user-select:all}.imptx{width:100%;min-height:120px;margin:10px 0;background:var(--p2);color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px monospace}#impf{display:block;margin:10px 0;color:inherit}
+.sy{display:inline-block;font-weight:600;font-size:.95em;padding:6px 0}.sy.good{color:#4fd1c5}.sy.wait{color:#efd98a}.sy.bad{color:#f0a29e}
 </style></head><body>
 <main id="app"></main>
 <nav class="tabs" id="tabs" aria-label="Navigation"></nav>
@@ -709,7 +710,19 @@ if(!Array.isArray(S.tours))S.tours=[];
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 let DB=null,UID=null;const wq={};
 const P=()=>'data/users/'+UID;
-function dbw(path,data,del){if(!DB||!UID)return;wq[path]=(wq[path]||Promise.resolve()).then(()=>del?DB.doc(path).delete():DB.doc(path).set(data)).catch(e=>console.log('db',e&&e.code));}
+const SY={ok:0,err:'',pend:0,on:false,chk:''};
+const syMsg=e=>{const c=String(e&&(e.code||e.message)||e||'');return /permission/i.test(c)?'Keine Berechtigung (Firebase-Regeln prüfen)':/invalid-argument|too large|exceeds/i.test(c)?'Datensatz zu groß':/unavailable|offline|network/i.test(c)?'Keine Verbindung':c||'Unbekannter Fehler';};
+function syPaint(){const el=document.getElementById('sst');if(el)el.innerHTML=syHTML();}
+function syHTML(){const t=x=>new Date(x).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  if(!SY.on)return '<span class="sy bad">● Cloud nicht verbunden – Daten liegen nur auf diesem Gerät</span>';
+  if(SY.err)return '<span class="sy bad">● Fehler beim Hochladen: '+esc(SY.err)+'</span>';
+  if(SY.pend)return '<span class="sy wait">● '+SY.pend+' Änderung'+(SY.pend>1?'en':'')+' werden hochgeladen …</span>';
+  return '<span class="sy good">● Alles in der Cloud gespeichert'+(SY.ok?' · zuletzt '+t(SY.ok):'')+'</span>';}
+function dbw(path,data,del){if(!DB||!UID)return;SY.pend++;syPaint();wq[path]=(wq[path]||Promise.resolve()).then(()=>del?DB.doc(path).delete():DB.doc(path).set(data)).then(()=>{SY.ok=Date.now();SY.err='';},e=>{SY.err=syMsg(e);console.log('db',e&&e.code);}).finally(()=>{SY.pend--;syPaint();});}
+async function syCheck(){if(!DB||!UID){SY.chk='Keine Cloud-Verbindung. Prüfe Internet und öffne die App neu.';render();return;}
+  SY.chk='Prüfe …';render();const v=Date.now();
+  try{await DB.doc(P()+'/check').set({v});const r=await DB.doc(P()+'/check').get();SY.chk=r.exists&&r.data()&&r.data().v===v?'✓ Speichern und Laden in der Cloud funktionieren ('+new Date(v).toLocaleTimeString('de-DE')+')':'Gespeichert, aber nicht zurückgelesen – bitte melden.';}
+  catch(e){SY.chk='✗ Test fehlgeschlagen: '+syMsg(e);}render();}
 const syncProfile=()=>{saveLocal();dbw(P()+'/profile',{players:S.players,set:S.set});};
 const syncGame=g=>{saveLocal();dbw(P()+'/profile/games/'+g.id,{g});};
 const syncCur=()=>{saveLocal();dbw(P()+'/current',{g:S.cur});};
@@ -1895,7 +1908,7 @@ function vGame(){const g=S.cur,n=N(g),t=turn(g),pv=g.mode==='pvp',me=pv?t:0,r=re
   <div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button class="k" data-a="key" data-v="${k}" ${dis}>${k}</button>`).join('')}<button class="k fn" data-a="back" aria-label="Löschen" ${dis}>${ic('back')}</button><button class="k" data-a="key" data-v="0" ${dis}>0</button><button class="k ok" data-a="ok" ${dis}>OK</button></div></div></div>`;}
 /* Daten sichern / umziehen (Export überall, Import + Sync-Code nur in der eigenständigen App) */
 function dataCard(){const sa=window.D5SA;return `<section class="card sec dcard"><h2>Daten &amp; Sync</h2>
-  ${sa?`<p class="hint">Sync-Code dieses Geräts:</p><div class="sccode">${esc(sa.code())}</div><p class="hint">Gib denselben Code auf deinem anderen Gerät ein, dann bleiben Spieler, Statistiken, Turniere und Karriere auf beiden Geräten gleich.</p><div class="row"><button class="ghost" data-a="d5code">Anderen Sync-Code eingeben</button></div>`:''}
+  ${sa?`<p class="hint">Sync-Code dieses Geräts:</p><div class="sccode">${esc(sa.code())}</div><p class="hint">Gib denselben Code auf deinem anderen Gerät ein, dann bleiben Spieler, Statistiken, Turniere und Karriere auf beiden Geräten gleich.</p><div class="row"><button class="ghost" data-a="d5code">Anderen Sync-Code eingeben</button></div><p class="hint" style="margin-top:12px">Status:</p><div id="sst">${syHTML()}</div><div class="row"><button class="ghost" data-a="sycheck">Speichern jetzt testen</button></div>${SY.chk?`<p class="hint">${esc(SY.chk)}</p>`:''}`:''}
   <p class="hint">${sa?'Sicherung':'Für den Umzug in die eigenständige App oder als Sicherung'}: alle Spieler, Spiele, Turniere und die Karriere als Datei.</p>
   <div class="row"><button class="ghost" data-a="dexp">Exportieren</button>${sa?'<button class="ghost" data-a="dimp">Importieren</button>':''}</div></section>`;}
 function dataExport(){const o={app:'DART5',v:1,ts:Date.now(),S:{players:S.players,games:S.games,tours:S.tours,career:S.career,cur:S.cur,set:S.set}},txt=JSON.stringify(o),d=new Date(),fn='dart5-daten-'+d.toISOString().slice(0,10)+'.json';
@@ -2048,7 +2061,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'plopen':{const C=S.career;if(!C||!C.plg||!C.plg.T)break;cEv=false;cPL=true;tView=C.plg.T.id;tSel=null;bFrom=null;render();window.scrollTo(0,0);}break;
   case'plsimc':{const C=S.career;if(!C||!C.plg||!C.plg.T)break;const T=C.plg.T;if(S.cur&&S.cur.tid===T.id){modal=`<h3>Laufendes Spiel</h3><p>Du hast in diesem Spieltag ein Spiel angefangen. Beende oder verwirf es zuerst.</p><button class="go" data-a="mclose">OK</button>`;render();break;}if(plIsDue(C,T))plSim(T,false);plCheck(C);syncCareer();render();}break;
   case'plsim':case'plsimall':{const T=getT(tView);if(!T)break;if(S.cur&&S.cur.tid===T.id){modal=`<h3>Laufendes Spiel</h3><p>Du hast in diesem Spieltag ein Spiel angefangen. Beende oder verwirf es zuerst.</p><button class="go" data-a="mclose">OK</button>`;render();break;}if(T.cpl&&S.career&&!plIsDue(S.career,T))break;plSim(T,a==='plsimall'&&!T.cpl);if(T.cpl&&S.career)plCheck(S.career);tSel=null;render();}break;
-  case'dexp':dataExport();break;
+  case'sycheck':syCheck();break;case'dexp':dataExport();break;
   case'dexpcp':{const tx=window.__exp||'';(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>{modal=`<h3>Kopiert</h3><p>Die Daten sind in der Zwischenablage. Füge sie in der neuen App unter „Importieren“ ein.</p><button class="go" data-a="mclose">OK</button>`;render();}).catch(()=>{modal=`<h3>Daten kopieren</h3><p>Markiere den Text und kopiere ihn:</p><textarea class="imptx" readonly>${esc(tx)}</textarea><button class="go" data-a="mclose">Fertig</button>`;render();});}break;
   case'dimp':modal=`<h3>Daten importieren</h3><p>Wähle die Sicherungsdatei aus oder füge die kopierten Daten ein. Die Daten auf diesem Gerät werden dabei ersetzt.</p><input type="file" id="impf" accept=".json,application/json"><textarea class="imptx" id="impt" placeholder="…oder Daten hier einfügen"></textarea><div class="row"><button class="ghost" data-a="mclose">Abbrechen</button><button class="go" data-a="dimpgo">Importieren</button></div>`;render();break;
   case'dimpgo':{const f=document.getElementById('impf'),ta=document.getElementById('impt');const go=txt=>{const err=dataImport(txt);modal=err?`<h3>Import fehlgeschlagen</h3><p>${err}</p><button class="go" data-a="mclose">OK</button>`:`<h3>Import fertig</h3><p>${S.players.length} Spieler, ${S.games.length} Spiele, ${S.tours.length} Turniere${S.career?' und deine Karriere':''} sind übernommen und werden synchronisiert.</p><button class="go" data-a="mclose">OK</button>`;render();};
@@ -2094,7 +2107,7 @@ render();
 (async()=>{try{if(window.claude&&typeof window.claude.use==='function')TTS=await window.claude.use('tts');if(TTS&&V==='play'&&!modal)render();}catch(e){TTS=null;}})();
 
 /* Sync über das Konto (falls verfügbar) */
-(async()=>{try{if(!window.claude||typeof window.claude.use!=='function')return;const db=await window.claude.use('db'),user=await window.claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;DB=db;UID=id;
+(async()=>{try{if(!window.claude||typeof window.claude.use!=='function')return;const db=await window.claude.use('db'),user=await window.claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;DB=db;UID=id;SY.on=true;
   const [pr,gs,cu,ts,ca]=await Promise.all([db.doc(P()+'/profile').get(),db.collection(P()+'/profile/games').get(),db.doc(P()+'/current').get(),db.collection(P()+'/profile/tours').get(),db.doc(P()+'/profile/career/main').get()]);
   const tids=new Set(S.tours.map(t=>t.id)),rt=new Set();ts.docs.forEach(d=>{const t=d.data()&&d.data().t;if(t&&t.id){rt.add(t.id);if(!tids.has(t.id))S.tours.push(clone(t));else{const i=S.tours.findIndex(x=>x.id===t.id);if((t.ts||0)>(S.tours[i].ts||0))S.tours[i]=clone(t);else if((S.tours[i].ts||0)>(t.ts||0))rt.delete(t.id);}}});
   /* Spieler feldweise zusammenführen: neuere Bearbeitung gewinnt, einmal vorhandene Angaben gehen nie verloren */
@@ -2111,6 +2124,6 @@ render();
   if(!S.cur&&cu.exists&&cu.data().g)S.cur=clone(cu.data().g);
   saveLocal();if(pushP)syncProfile();const rc=ca.exists&&ca.data().c;if(rc&&(!S.career||(rc.ts||0)>(S.career.ts||0)||(!S.career.ts&&!rc.ts&&(rc.season*100+rc.idx)>(S.career.season*100+S.career.idx)))){S.career=clone(rc);cMig(S.career);}else if(S.career&&(!rc||(S.career.ts||0)>(rc.ts||0)))syncCareer();
   S.games.filter(g=>!rg.has(g.id)).forEach(syncGame);S.tours.filter(t=>!rt.has(t.id)).forEach(syncTour);if(S.cur)syncCur();
-  if(V!=='game'&&!modal)render();}catch(e){console.log('sync',e&&e.code);}})();
+  if(V!=='game'&&!modal)render();}catch(e){SY.err=syMsg(e);syPaint();console.log('sync',e&&e.code);}})();
 }
 </script></body></html>
