@@ -789,6 +789,40 @@ body.kbd .gwrap .disp::after{content:"Antippen für Zahlenfeld";position:absolut
 .saved{background:rgba(140,70,255,.18)!important;color:#e6dbff!important}
 .cst span,.cinfo b,.or i,.tc small,.champ span,.lt th,.grp>b,.pro i,.bh,.msh em,.ms td:nth-child(2),.t span,.pzh b{color:#c9b2ff!important}
 .sa .sago{margin-top:14px;opacity:0;pointer-events:none;transform:translateY(8px);transition:.4s .5s}.sa.done .sago{opacity:1;pointer-events:auto;transform:none}
+/* Wechsel-Animation Vorschlag 2 */
+.d5box.w2{padding:10px 16px 16px;gap:6px}
+.w2st{position:relative;width:100%;display:grid;margin-top:4px}
+.w2ph{grid-area:1/1;display:flex;align-items:center;gap:16px;min-width:0}
+.w2ph.a>*:not(.w2wp){animation:w2pa 3.5s forwards}.w2ph.b>*:not(.w2wp){animation:w2pb 3.5s forwards}
+.w2.one .w2ph.b>*:not(.w2wp){animation:w2one 3.5s forwards}
+@keyframes w2pa{0%{opacity:0;transform:translateY(10px)}8%,46%{opacity:1;transform:none}54%,100%{opacity:0;transform:translateY(-10px)}}
+@keyframes w2pb{0%,50%{opacity:0;transform:translateY(10px)}58%,100%{opacity:1;transform:none}}
+@keyframes w2one{0%{opacity:0;transform:translateY(10px)}10%,100%{opacity:1;transform:none}}
+.w2wp{position:relative;flex:none;min-width:150px;height:132px;border-radius:22px;background:linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff);display:grid;place-items:center;align-content:center;color:#fff;clip-path:inset(0 100% 0 0 round 22px);animation:w2wa 3.5s forwards}
+.w2ph.b .w2wp{animation:w2wb 3.5s forwards}.w2.one .w2ph.b .w2wp{animation:w2w1 3.5s forwards}
+@keyframes w2wa{0%{clip-path:inset(0 100% 0 0 round 22px)}10%,45%{clip-path:inset(0 0 0 0 round 22px)}52%,100%{clip-path:inset(0 0 0 100% round 22px)}}
+@keyframes w2wb{0%,52%{clip-path:inset(0 100% 0 0 round 22px)}62%,100%{clip-path:inset(0 0 0 0 round 22px)}}
+@keyframes w2w1{0%{clip-path:inset(0 100% 0 0 round 22px)}12%,100%{clip-path:inset(0 0 0 0 round 22px)}}
+.w2 .w2s{display:block;font:700 12px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.w2 .w2n{display:block;font:800 italic 78px/1 'Barlow Condensed',Barlow,sans-serif;letter-spacing:-1px}
+.w2 .w2th{font-size:40px;letter-spacing:.04em}
+.w2.bust .w2ph.a .w2wp{background:linear-gradient(100deg,#e5484d,#b4232a)}.w2.bust .w2ph.a .w2n{font-size:52px}
+.w2.max .w2ph.a .w2wp{background:linear-gradient(160deg,#fff3c4,#f2c64b 45%,#a8741a);color:#1a1200}
+.w2pl{display:flex;align-items:center;gap:14px;min-width:0;flex:1}.w2pl .av{--avs:84px!important;margin:0!important;flex:none}
+.w2pt{display:grid;min-width:0}
+.w2 .w2fn{font:700 15px Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#b9bdc7}
+.w2 .w2ln{font:800 44px/1.05 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w2 .w2sub{font:600 17px Barlow,sans-serif;color:#dfe2e8}
+.w2rc{flex:none;display:grid;justify-items:end;margin-left:auto}.w2rc .w2s{color:#c9b2ff}
+.w2rv{display:flex;gap:12px;align-items:baseline}.w2 .w2old{font:800 34px/1 'Barlow Condensed',Barlow,sans-serif;color:#8a8f99;text-decoration:line-through;text-decoration-color:#ec40a0;text-decoration-thickness:4px}
+.w2 .w2new{display:inline-block;font:800 72px/1 'Barlow Condensed',Barlow,sans-serif;color:#fff}
+.w2ph.a .w2new{animation:w2rn 3.5s forwards}@keyframes w2rn{0%,14%{opacity:0;transform:translateY(12px)}24%,100%{opacity:1;transform:none}}
+.w2rt{position:relative;width:100%;display:flex;align-items:center;gap:8px;margin-top:10px;opacity:0;animation:w2pb 3.5s forwards}
+.w2 .w2rl{flex:1;font:700 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#d6d9df;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w2 .w2ch{font:800 22px Barlow,sans-serif;color:#fff;background:#24252d;border-radius:10px;padding:4px 12px;box-shadow:inset 0 -4px 0 #8c46ff}
+.d5box.w2 .lbar{left:16px!important;right:16px!important;bottom:0;height:5px;background:linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff)}
+@media (max-width:700px){.w2wp{min-width:104px;height:100px}.w2 .w2n{font-size:54px}.w2 .w2th{font-size:28px}.w2pl .av{--avs:58px!important}.w2 .w2ln{font-size:30px}.w2 .w2new{font-size:48px}.w2 .w2old{font-size:24px}.w2 .w2sub{font-size:14px}}
+.seq .w2 .av i:not(.spb){padding:0;margin:0;transform:none;background:transparent;letter-spacing:0;border-radius:0}
 </style></head><body>
 <main id="app"></main>
 <nav class="tabs" id="tabs" aria-label="Navigation"></nav>
@@ -1532,14 +1566,23 @@ const ltPl=(g,p,sub)=>`<div class="lpl">${ltAv(g,p)}<span>${ltNm(pn(g,p))}<i>${s
 function ltRoute(g,p){const r=rem(g,p);if(!canFinish(r,g.dout)||r>170)return '';const rs=routes(r,g.dout);if(!rs.length)return '';
   return `<div class="lco"><small>Benötigt</small><b>${r}</b><span>${rs[0].p.map((l,i)=>`<i class="${i===rs[0].p.length-1?'fx':''}">${l}</i>`).join('')}</span></div>`;}
 function seqEnd(ms){render();clearTimeout(seqT);seqT=setTimeout(()=>{seqOn=false;$('#seq').innerHTML='';if(V==='game'&&S.cur){render();maybeBot();}},RM.matches?ms:3500);}
+/* Wechsel-Animation (Vorschlag 2: Wisch-Übergang, Rest zählt runter) */
+const w2Nm=(g,p)=>{const n=String(pn(g,p)).trim(),k=n.indexOf(' ');return k>0?`<span class="w2fn">${esc(n.slice(0,k))}</span><span class="w2ln">${esc(n.slice(k+1))}</span>`:`<span class="w2ln">${esc(n)}</span>`;};
+const w2Pl=(g,p,sub)=>`<div class="w2pl">${ltAv(g,p)}<div class="w2pt">${w2Nm(g,p)}<span class="w2sub">${sub}</span></div></div>`;
+function w2Route(g,p){const r=rem(g,p);if(!canFinish(r,g.dout)||r>170)return '';const rs=routes(r,g.dout);if(!rs.length)return '';
+  return `<div class="w2rt"><span class="w2rl">Benötigt ${r} · ${esc(pn(g,p))}</span>${rs[0].p.map(l=>`<span class="w2ch">${l}</span>`).join('')}</div>`;}
 function seqLeg(g){const st=leg(g).s,no=g.sets?g.L.filter(l=>(l.z||0)===(g.z||0)).length:g.L.length;seqOn=true;
-  $('#seq').innerHTML=`<div class="seq lt"><div class="d5col d5box"><div class="d5sk"></div>${TVHEAD(g)}<div class="lt3 one" style="--pc:${pCol(g,st)};--nc:${pCol(g,st)}"><div class="ltB"><div class="lsc nx"><small>${g.sets?'Satz '+((g.z||0)+1):'Leg'}</small><b>${g.sets?'L'+no:no}</b></div>${ltPl(g,st,'Hat Anwurf · '+g.start)}</div><div class="lbar"></div></div></div></div>`;
+  $('#seq').innerHTML=`<div class="seq lt"><div class="d5box w2 one"><div class="d5sk"></div>${TVHEAD(g)}<div class="w2st"><div class="w2ph b">
+    <div class="w2wp"><span class="w2s">${g.sets?'SATZ '+((g.z||0)+1):'LEG'}</span><span class="w2n">${no}</span></div>${w2Pl(g,st,'Hat Anwurf'+(ltAvg(g,st)?' · '+ltAvg(g,st):''))}
+    <div class="w2rc"><span class="w2s">REST</span><span class="w2rv"><span class="w2new">${g.start}</span></span></div></div></div><div class="lbar"></div></div></div>`;
   seqEnd(700);}
-function seqShow(g,v){const np=turn(g),r=rem(g,v.p);seqOn=true;const cls=v.b?'bust':v.s===180?'max':v.s>=140?'hi':'';const av=ltAvg(g,v.p),avn=ltAvg(g,np);
-  $('#seq').innerHTML=`<div class="seq lt"><div class="d5col d5box"><div class="d5sk"></div>${TVHEAD(g)}<div class="lt3 ${cls}" style="--pc:${pCol(g,v.p)};--nc:${pCol(g,np)}">
-   <div class="ltA"><div class="lsc"><small>${v.b?'Aufnahme':'Punkte'}</small><b class="${v.b?'':'cnt'}" data-v="${v.b?0:v.s}">${v.b?'BUST':v.s}</b></div>${ltPl(g,v.p,'Rest '+r+(av?' · '+av:''))}</div>
-   <div class="ltB"><div class="lsc nx"><small>${N(g)===2?'Am Oche':'Nächste'}</small><b class="thr">THROW</b></div>${ltPl(g,np,'Rest '+rem(g,np)+(avn?' · '+avn:''))}</div>
-   ${ltRoute(g,np)}<div class="lbar"></div></div></div></div>`;sqCount();
+function seqShow(g,v){const np=turn(g),r=rem(g,v.p);seqOn=true;const cls=v.b?'bust':v.s===180?'max':v.s>=140?'hi':'';const av=ltAvg(g,v.p),avn=ltAvg(g,np),before=v.b?r:r+v.s;
+  $('#seq').innerHTML=`<div class="seq lt"><div class="d5box w2 ${cls}"><div class="d5sk"></div>${TVHEAD(g)}<div class="w2st">
+    <div class="w2ph a"><div class="w2wp"><span class="w2s">${v.b?'AUFNAHME':'PUNKTE'}</span><b class="w2n ${v.b?'':'cnt'}" data-v="${v.b?0:v.s}">${v.b?'BUST':v.s}</b></div>${w2Pl(g,v.p,av||'&nbsp;')}
+      <div class="w2rc"><span class="w2s">REST</span><span class="w2rv">${v.b?'':`<span class="w2old">${before}</span>`}<span class="w2new">${r}</span></span></div></div>
+    <div class="w2ph b"><div class="w2wp nx"><span class="w2s">${N(g)===2?'AM OCHE':'NÄCHSTE'}</span><span class="w2n w2th">THROW</span></div>${w2Pl(g,np,avn||'&nbsp;')}
+      <div class="w2rc"><span class="w2s">REST</span><span class="w2rv"><span class="w2new">${rem(g,np)}</span></span></div></div></div>
+    ${w2Route(g,np)}<div class="lbar"></div></div></div>`;sqCount();
   seqEnd(600);}
 function tbNote(g){if(N(g)!==2||!g.tb)return '';
   if(g.tb==='mp'){const a=won(g,0),b=won(g,1);if(Math.max(a,b)<g.ft-1||Math.min(a,b)<g.ft-1)return '';return a===b&&a>=g.ft+2?'<p class="tbn">Sudden-Death-Leg! Das nächste Leg entscheidet.</p>':'<p class="tbn">Two clear legs: Gewonnen wird nur mit zwei Legs Vorsprung (spätestens Sudden Death bei '+(g.ft+2)+':'+(g.ft+2)+').</p>';}
