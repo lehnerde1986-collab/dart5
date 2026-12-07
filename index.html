@@ -645,6 +645,7 @@ body.ingame .tabs{display:none}
 .pro em .oomm{display:block;font:600 10px var(--num);color:var(--mute);margin-top:2px}
 .dcard h2{margin:0 0 8px}.sccode{font:700 26px/1.2 var(--num);letter-spacing:2px;text-align:center;background:var(--p2);border-radius:12px;padding:12px;margin:6px 0 10px;user-select:all}.imptx{width:100%;min-height:120px;margin:10px 0;background:var(--p2);color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px monospace}#impf{display:block;margin:10px 0;color:inherit}
 .sy{display:inline-block;font-weight:600;font-size:.95em;padding:6px 0}.sy.good{color:#4fd1c5}.sy.wait{color:#efd98a}.sy.bad{color:#f0a29e}
+.fm{font-style:normal;font:800 15px Barlow,sans-serif;color:var(--mute);margin-right:7px;display:inline-block;width:14px}.fm.up{color:var(--green)}.fm.dn{color:var(--red)}
 </style></head><body>
 <main id="app"></main>
 <nav class="tabs" id="tabs" aria-label="Navigation"></nav>
@@ -810,17 +811,25 @@ function suggestions(g,r,pid=g.pid){
 /* V-Bot: 3 % unter dem Ø der letzten 100 Aufnahmen */
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
 const snap=x=>{x=Math.max(0,Math.min(180,Math.round(x)));while(IMP.includes(x))x--;return x;};
-function botProfile(pid,dout,start){const hf=hist(pid,100,{start,dout}),h=hf.length>=30?hf:hist(pid);const base=h.length>=5?avgOf(h):45;let opp=0,co=0,dd=0,cd=0;for(const v of h){if(canFinish(v.r,dout)){opp++;if(v.c)co++;}if(v.dd!==undefined){dd+=v.dd;if(v.c)cd++;}}
-  return{base,n:h.length,target:base*.97,pool:h.filter(v=>!v.b&&!v.c&&v.r>=100&&v.s>0).map(v=>v.s),rate:(opp>=5?co/opp:.28)*.97,dr:(dd>=10?cd/dd:.3)*.97};}
-function botScore(g,pr){let x=pr.pool.length>=10?pr.pool[Math.floor(Math.random()*pr.pool.length)]*.97+gauss()*5:pr.target+gauss()*18;
+function botProfile(pid,dout,start,f){f=f||.97;const hf=hist(pid,100,{start,dout}),h=hf.length>=30?hf:hist(pid);const base=h.length>=5?avgOf(h):45;let opp=0,co=0,dd=0,cd=0;for(const v of h){if(canFinish(v.r,dout)){opp++;if(v.c)co++;}if(v.dd!==undefined){dd+=v.dd;if(v.c)cd++;}}
+  return{base,n:h.length,f,target:base*f,pool:h.filter(v=>!v.b&&!v.c&&v.r>=100&&v.s>0).map(v=>v.s),rate:Math.min(.9,(opp>=5?co/opp:.28)*f),dr:Math.min(.9,(dd>=10?cd/dd:.3)*f)};}
+function botScore(g,pr){let x=pr.pool.length>=10?pr.pool[Math.floor(Math.random()*pr.pool.length)]*(pr.f||.97)+gauss()*5:pr.target+gauss()*18;
   let sum=0,n=0;for(const l of g.L)for(const v of l.v)if(v.p===1&&!v.c){sum+=v.b?0:v.s;n++;}
   if(n>=3)x+=Math.max(-12,Math.min(12,(pr.target*n-sum)*.3));x=snap(x);if(x<5)x=5+Math.floor(Math.random()*16);return x;}
-function botVisit(g,r){const pr=botProfile(g.pid,g.dout,g.start),d=g.dout,V0={p:1,r,b:false,c:false,d:3};
+/* Bot-Stärke: Rang des Gegners + Tagesform (pro Match) + Halbfinale/Finale; Basis ist immer die eigene Form der letzten 100 Aufnahmen */
+function rankF(r){return r<=1?1.05:r<=4?1.04:r<=8?1.03:r<=16?1.02:r<=32?1.01:r<=64?.99:r<=128?.97:.95;}
+function botRank(g){const id=g.bot&&g.bot.id;if(!id||!/^p\d+$/.test(id))return 0;let T=null;if(g.tid){try{T=getT(g.tid);}catch(e){}}
+  if(T&&(T.career||T.cpl)&&S.career){try{return cList(S.career,'tot').indexOf(id)+1;}catch(e){}}return PROS[+id.slice(1)]?PROS[+id.slice(1)][0]:0;}
+function botStage(g){if(!g.tid)return 0;let T=null;try{T=getT(g.tid);}catch(e){}if(!T||!T.stages||T.si!==T.stages.length-1)return 0;const st=T.stages[T.si];if(!st||st.type!=='ko')return 0;const ms=mNow(st)||[];return ms.length<=2?.02:0;}
+function botF(g){if(g.bf)return g.bf;const r=botRank(g);let f=r?rankF(r):.99;
+  let tf=Math.max(-.04,Math.min(.04,gauss()*.02));const id=g.bot&&g.bot.id;if(id&&S.career){try{const fm=cForm(S.career)[id];if(fm>0)tf+=.015;else if(fm<0)tf-=.015;}catch(e){}}
+  g.bf=+(f+Math.max(-.05,Math.min(.05,tf))+botStage(g)).toFixed(4);return g.bf;}
+function botVisit(g,r){const pr=botProfile(g.pid,g.dout,g.start,botF(g)),d=g.dout,V0={p:1,r,b:false,c:false,d:3};
   /* Single Out: eigene, moderate Checkout-Logik (nicht die Double-Quote). Wahrscheinlichkeit pro Aufnahme haengt vom Rest und vom Niveau des Bots ab; nur eigene Fehlversuche erhoehen sie leicht. */
   /* Single Out: Rest von 10 oder weniger checkt der Bot immer mit dem ersten Dart */
   if(!d&&r<=10&&r>0)return{...V0,s:r,c:true,d:1};
   if(!d){const lv=leg(g).v;let stuck=0;for(let i=lv.length-1;i>=0;i--){const x=lv[i];if(x.p!==1)continue;if(x.r<=60&&!x.c)stuck++;else break;}
-    const k=Math.min(1,Math.max(0,(pr.base-40)/60));let p;
+    const k=Math.min(1,Math.max(0,(pr.base*(pr.f||.97)/.97-40)/60));let p;
     if(r<=20)p=.34+.26*k;else if(r<=40)p=.26+.24*k;else if(r<=60)p=.18+.22*k;else if(r<=100)p=.08+.17*k;else if(r<=180)p=.02+.1*k;else p=0;
     if(r<=60)p+=Math.min(.15,.05*stuck);
     /* Hauptturnier und freies Spiel (nicht Qualifier/Q-School): etwas stärker, ca. +7 Prozentpunkte */
@@ -1589,10 +1598,19 @@ function cabHtml(C){const L=C.tro||[];
   const sh=(t,a)=>a.length?`<div class="lbl">${t} <span class="rl">${a.filter(e=>L.some(x=>x.n===e.n)).length}/${a.length}</span></div><div class="shelf">${a.map(cell).join('')}</div>`:'';
   const maj=ev.filter(e=>e.k!=='pc'&&e.k!=='et'),et=ev.filter(e=>e.k==='et'),pc=ev.filter(e=>e.k==='pc');
   return `<section class="card"><div class="rsel"><h2>Trophäenschrank</h2><span class="rl">${L.length} Titel</span></div><p class="hint">Alle Pokale der Karriere. Blasse Pokale sind noch nicht gewonnen, gewonnene leuchten mit der Saison des Siegs.</p><div class="cab">${sh('Majors',maj)}${sh('European Tour',et)}${sh('Players Championships',pc)}</div></section>`;}
-function oomHtml(C,pre,lim){const R=cList(C,'tot'),q=S.players.find(x=>x.id===C.pid),pos=R.indexOf('me')+1;let show=lim?R.slice(0,lim):R;if(lim&&pos>lim)show=show.concat('me');
+/* Formkurve: wie gut lief es in den letzten 3 gespielten Turnieren im Vergleich zum eigenen Ranglistenplatz (+1 stark, 0 normal, -1 schwach) */
+function cForm(C){const ks=Object.keys(C.led||{}).filter(k=>+k.split(':')[0]>=1).sort((a,b)=>{const[x1,y1]=a.split(':').map(Number),[x2,y2]=b.split(':').map(Number);return x2-x1||y2-y1;}).slice(0,3),sig=C.season+'|'+ks.join(',');
+  if(C.__fm&&C.__fm.sig===sig)return C.__fm.v;const R=cList(C,'tot'),out={};
+  const ev=ks.map(k=>{const M=C.led[k]||{},vals=Object.values(M).filter(x=>x>0);const mx=Math.max(1,...vals),mn=Math.max(1,Math.min(...vals));return{M,mx,mn};});
+  R.forEach((id,i)=>{const rk=i+1,exp=Math.max(.02,Math.min(.55,.55-.1*Math.log2(rk)));let sum=0,n=0;
+    ev.forEach(e=>{const a=e.M[id]||0;if(a>0){sum+=e.mx>e.mn?Math.log(a/e.mn)/Math.log(e.mx/e.mn):1;n++;}else if(rk<=32){n++;}});
+    if(!n){out[id]=0;return;}const d=sum/n-exp;out[id]=d>=.15?1:d<=-.15?-1:0;});
+  Object.defineProperty(C,'__fm',{value:{sig,v:out},enumerable:false,configurable:true,writable:true});return out;}
+const fmIc=v=>v>0?'<em class="fm up" title="gute Form">↗</em>':v<0?'<em class="fm dn" title="schwache Form">↘</em>':'<em class="fm" title="normale Form">→</em>';
+function oomHtml(C,pre,lim){const FM=(()=>{try{return cForm(C);}catch(e){return {};}})();const R=cList(C,'tot'),q=S.players.find(x=>x.id===C.pid),pos=R.indexOf('me')+1;let show=lim?R.slice(0,lim):R;if(lim&&pos>lim)show=show.concat('me');
   const nm=id=>id==='me'?(q?q.name:'Du'):PROS[+id.slice(1)][1],av2=id=>id==='me'?plAv(C.pid,'sm'):proAv(+id.slice(1),'sm');
   const tr=id=>{if(!pre||!pre[id])return '<em class="tr">–</em>';const d=pre[id]-(R.indexOf(id)+1);return d>0?`<em class="tr up">▲${d}</em>`:d<0?`<em class="tr dn">▼${-d}</em>`:'<em class="tr">–</em>';};
-  return `<div class="oom">${show.map(id=>`<div class="or ${id==='me'?'me':''}"><i>${R.indexOf(id)+1}</i>${tr(id)}${av2(id)}<span>${esc(nm(id))}</span><b>${gbp(C.money[id])}</b></div>`).join('')}</div>`;}
+  return `<div class="oom">${show.map(id=>`<div class="or ${id==='me'?'me':''}"><i>${R.indexOf(id)+1}</i>${tr(id)}${av2(id)}<span>${fmIc(FM[id]||0)}${esc(nm(id))}</span><b>${gbp(C.money[id])}</b></div>`).join('')}</div>`;}
 /* Live-Preisgeld und vorläufige Order of Merit (nur Karrierespieler) */
 function liveM(T){const M={};T.stages.forEach(st=>{const L={},set=(id,v)=>{if(id&&v&&v>(L[id]||0))L[id]=v;};
   if(st.type==='grp'){if(st.done&&st.pz)st.groups.forEach(g=>{const o=g.tab||grpTable(st,g);set(o[1],st.pz[1]);set(o[2],st.pz[2]);});}
@@ -1798,11 +1816,11 @@ function vCareer(){const C=S.career;cMig(C);if(C){cInit(C);if(!C.goals||C.goals.
   else{const top=R[0];main=reviewHtml(C)+`<section class="card"><h2>Saison ${C.season} beendet</h2><p>Platz 1 der Rangliste: <b>${esc(top==='me'?(q?q.name:'Du'):PROS[+top.slice(1)][1])}</b> mit ${gbp(C.money[top])}. Du bist auf Platz ${pos} mit ${gbp(C.money.me)}.</p><p class="hint">Das Preisgeld zählt zwei Jahre. Ab Saison ${C.season+2} fällt das Geld aus Saison ${C.season} nach und nach weg, Turnier für Turnier.</p><button class="go" data-a="cseason">Saison ${C.season+1} starten</button></section>`;}
   const show=cAll?R:R.slice(0,32);if(!cAll&&pos>32)show.push('me');
   const nm=id=>id==='me'?(q?q.name:'Du'):PROS[+id.slice(1)][1],av2=id=>id==='me'?plAv(C.pid,'sm'):proAv(+id.slice(1),'sm');
-  const oom=`<section class="card"><div class="rsel"><h2>Order of Merit</h2><button class="ghost cvt" data-a="call">${cAll?'Top 32':'Alle '+R.length}</button></div><p class="hint">Preisgeld der letzten zwei Jahre, wie im Original. Preisgeld fällt nach zwei Jahren weg und muss verteidigt werden.</p><div class="oom">${show.map(id=>{const r=R.indexOf(id)+1;return `<div class="or ${id==='me'?'me':''}"><i>${r}</i>${av2(id)}<span>${esc(nm(id))}</span><b>${gbp(C.money[id])}</b></div>`;}).join('')}</div></section>`;
+  const oom=`<section class="card"><div class="rsel"><h2>Order of Merit</h2><button class="ghost cvt" data-a="call">${cAll?'Top 32':'Alle '+R.length}</button></div><p class="hint">Preisgeld der letzten zwei Jahre, wie im Original. Preisgeld fällt nach zwei Jahren weg und muss verteidigt werden. <span style="white-space:nowrap">Form aus den letzten 3 Turnieren: ↗ gut · → normal · ↘ schwach</span></p><div class="oom">${(()=>{try{window.__FM=cForm(C);}catch(e){window.__FM={};}return '';})()}${show.map(id=>{const r=R.indexOf(id)+1;return `<div class="or ${id==='me'?'me':''}"><i>${r}</i>${av2(id)}<span>${fmIc(window.__FM[id]||0)}${esc(nm(id))}</span><b>${gbp(C.money[id])}</b></div>`;}).join('')}</div></section>`;
   const qr=(C.qsr||{})[C.season],qsRow=`<div class="cr ${!C.tc&&C.qs!==C.season?'nx':''} ${C.qs===C.season?'dn':''} ${C.tc&&C.qs!==C.season?'opt':''}"><i>Jan</i><span><b>Q-School</b><small>${C.qs===C.season?(qr==='ok'?'Tour Card gewonnen':qr==='no'?'Tour Card verpasst':'Gespielt'):C.tc?'Nicht nötig · Tour Card bis Saison '+C.tc.until:'Pflichtturnier · keine Tour Card'}</small></span></div>`;
   const cal=`<section class="card"><h2>Kalender Saison ${C.season}</h2><div class="calr">${qsRow}${CAL.map(([k,n,mo],i)=>{const r=C.res.find(x=>x.i===i);return plCalRow(C,i)+`<div class="cr ${i===C.idx&&(C.tc||C.qs===C.season)?'nx':''} ${r?'dn':''}"><i>${mo}</i><span><b>${esc(evName(k,n))}</b><small>${r?'Sieger: '+esc(r.ch)+' · Du: '+esc(r.me)+(r.mm?' · '+gbp(r.mm):''):i===C.idx&&(C.tc||C.qs===C.season)?'Als Nächstes':NEEDTXT[k]}</small></span></div>`;}).join('')}</div></section>`;
   const sub=`<div class="seg csub">${[['home','Übersicht'],['news','Zeitung'],['form','Form & Rivalen'],['oom','Order of Merit'],['cal','Kalender'],['tro','Trophäen'],['rec','Rekorde']].map(([k,l])=>`<button class="${cTab===k?'on':''}" data-a="ctab" data-v="${k}">${l}</button>`).join('')}</div>`;
-  const oom2=`<section class="card"><div class="rsel"><h2>Order of Merit</h2><button class="ghost cvt" data-a="call">${cAll?'Top 32':'Alle '+R.length}</button></div><p class="hint">Preisgeld der letzten zwei Jahre, wie im Original. Pfeile: Veränderung durch das letzte Turnier.</p>${oomHtml(C,C.lastPre,cAll?0:32)}</section>`;
+  const oom2=`<section class="card"><div class="rsel"><h2>Order of Merit</h2><button class="ghost cvt" data-a="call">${cAll?'Top 32':'Alle '+R.length}</button></div><p class="hint">Preisgeld der letzten zwei Jahre, wie im Original. ▲▼ Veränderung durch das letzte Turnier · ↗→↘ Form der letzten 3 Turniere.</p>${oomHtml(C,C.lastPre,cAll?0:32)}</section>`;
   return head+me+sub+(cTab==='oom'?oom2:cTab==='cal'?cal:cTab==='tro'?cabHtml(C):cTab==='news'?paperHtml(C):cTab==='form'?formHtml(C):cTab==='rec'?recHtml(C):main+(C.cur?'':ovHtml(C)))+`<button class="link" style="width:100%;margin:18px 0" data-a="cend">Karriere beenden</button>`;}
 
 /* Ansichten */
@@ -2031,7 +2049,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'cnext':cFinish();break;
   case'ctab':cTab=v;render();break;
   case'cset2':{const C=S.career;if(!C||C.cur)break;if(v==='do')C.dout=true;else if(v==='so')C.dout=false;else C.start=+v.slice(1);syncCareer();render();}break;
-  case'coom':{const C=S.career;if(!C)break;modal=`<h3>Order of Merit</h3><p>Pfeile: Veränderung durch das letzte Turnier</p><div style="margin-top:12px">${oomHtml(C,C.lastPre,0)}</div><button class="go" data-a="mclose">Schließen</button>`;render();}break;
+  case'coom':{const C=S.career;if(!C)break;modal=`<h3>Order of Merit</h3><p>▲▼ Veränderung durch das letzte Turnier · ↗→↘ Form der letzten 3 Turniere</p><div style="margin-top:12px">${oomHtml(C,C.lastPre,0)}</div><button class="go" data-a="mclose">Schließen</button>`;render();}break;
   case'call':cAll=!cAll;render();break;
   case'cseason':{const C=S.career;{const pos=cList(C,'tot').indexOf('me')+1;if(C.goals&&C.goals.s===C.season){C.badges=C.badges||[];C.goals.list.forEach(g=>{const x=gState(C,g);if(x.ok)C.badges.push({s:C.season,txt:x.txt});});}if(pos<=64){if(!C.tc||C.tc.until<C.season+2)cNews(C,cMeN(C)+' sichert sich die Tour Card','Platz '+pos+' am Saisonende: Tour Card bis Saison '+(C.season+2)+'.','top');C.tc={until:C.season+2};}else if(C.tc&&C.tc.until<=C.season){C.tc=null;cNews(C,cMeN(C)+' verliert die Tour Card','Platz '+pos+' reicht nicht für die Top 64. Es geht in die Q-School.','me');}}plFinishSeason(C);C.hist.push({s:C.season,top:cList(C,'tot')[0],me:cList(C,'tot').indexOf('me')+1,mm:C.money.me});C.season++;C.idx=0;C.sm={};C.res=[];cGoals(C);cNews(C,'Saison '+C.season+' beginnt','Neue Saisonziele sind gesetzt.','top');syncCareer();render();window.scrollTo(0,0);}break;
   case'cend':modal=`<h3>Karriere beenden?</h3><p>Rangliste, Preisgelder und Kalender der Karriere werden gelöscht. Deine gespielten Spiele bleiben in der Statistik.</p><div class="row" style="margin-top:16px"><button class="ghost" data-a="mclose">Abbrechen</button><button class="go" style="background:#b8574f;box-shadow:none" data-a="cendok">Beenden</button></div>`;render();break;
