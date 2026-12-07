@@ -757,6 +757,38 @@ body.kbd .gwrap .disp::after{content:"Antippen für Zahlenfeld";position:absolut
 .sa .hr .fmd{display:flex;gap:4px;justify-content:center}.sa .fd{display:inline-block;width:11px;height:11px;border-radius:50%;background:#4fd1c5}.sa .fd.l{background:#e5484d}
 .sa .hr .ofm{font-size:15px}.sa .last{text-align:center;font:600 12.5px Inter,sans-serif;color:#cfd3da;padding-top:7px}
 .dlg:has(.hlc){padding:0;background:transparent;border:0;box-shadow:none;width:min(100%,560px)}.dlg .hlc{margin:0}
+
+/* ===== Menüs im neuen Look: Pink/Lila/Blau statt Mint/Petrol (Scoreboards unverändert) ===== */
+:root{--mint:#c9b2ff;--acc:#a77bff;--teal:#4b2d8a;--teal2:#a77bff;--accd:#6d3bd6}
+.go{background:linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff)!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.4);box-shadow:0 12px 28px -14px #8c46ffaa!important}
+.go:disabled{filter:grayscale(.6) brightness(.7)}
+.chip.on,.opt.on,.seg button.on{background:linear-gradient(100deg,rgba(236,64,160,.22),rgba(140,70,255,.22),rgba(40,120,255,.22))!important;border-color:#a77bff!important;color:#fff!important}
+.tog input:checked+span{background:linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff)!important}
+.resume{background:linear-gradient(110deg,#3a1d55,#1d1f2b)!important;border-color:#8c46ff66!important}
+.cinfo,.pzb{border-left-color:#8c46ff!important}
+.or.me,.cr.nx,.mr.me,.pick .pro.on{background:rgba(140,70,255,.16)!important;box-shadow:inset 0 0 0 1px #a77bff!important;border-color:#a77bff!important}
+.tband{background:linear-gradient(100deg,#c0357f,#6a3bd0 32%,#1f2130 64%,#2b2d36)!important}
+.champ{background:radial-gradient(80% 100% at 50% 0%,rgba(140,70,255,.25),transparent),var(--p1)!important;border-color:#8c46ff77!important}
+.k.ok{background:linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff)!important;border-color:#8c46ff!important;color:#fff!important}
+.sug.co,.dt.fx{background:linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff)!important;border-color:transparent!important;color:#fff!important}
+.hero .t{background:linear-gradient(110deg,#3a1d55,#1d1f2b)!important;border-color:#8c46ff66!important}
+.br i{background:linear-gradient(90deg,#ec40a0,#8c46ff,#2878ff)!important}
+.pzt.hi{background:linear-gradient(135deg,#8c46ff,#2a1f55)!important}
+.pzr.cur{background:rgba(140,70,255,.25)!important;outline-color:#a77bff!important}
+.goal.ok i{background:linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff)!important;color:#fff!important}
+.top.home h1 em,.tcell.won small,.vsb em,.nw.top b,.h2r em.p,.pzl summary{color:#c9b2ff!important}
+.riv.good,.br2.hu span{box-shadow:inset 3px 0 0 #a77bff!important}
+.bm.cur .bx{box-shadow:0 0 0 2px #a77bff,0 10px 22px -10px #8c46ff!important}
+.plnom>div.me{box-shadow:inset 0 0 0 1.5px #a77bff!important}
+.paper .pmast{border-bottom-color:#8c46ff66!important}
+.br2 b{color:#c9b2ff!important}
+.hlc .hrw.hx-me{background:linear-gradient(90deg,transparent,rgba(140,70,255,.18),transparent)!important}.hlc .hrw.hx-me em{background:linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff)!important;color:#fff!important}
+.tabs button.on{background:linear-gradient(100deg,rgba(236,64,160,.18),rgba(140,70,255,.2),rgba(40,120,255,.18))!important}
+
+.ccard{background:linear-gradient(118deg,transparent 0 2%,rgba(236,64,160,.22) 5%,transparent 9%,rgba(140,70,255,.18) 12%,transparent 17%,rgba(40,120,255,.14) 20%,transparent 26%) top left/70% 100% no-repeat,linear-gradient(135deg,#2a1f45,#18191d 60%,#1d1f24)!important;border-color:rgba(255,255,255,.1)!important}
+.tc{background:linear-gradient(160deg,#2a1f45,#18191d 55%,#1d1f24)!important;border-color:rgba(255,255,255,.1)!important}
+.saved{background:rgba(140,70,255,.18)!important;color:#e6dbff!important}
+.cst span,.cinfo b,.or i,.tc small,.champ span,.lt th,.grp>b,.pro i,.bh,.msh em,.ms td:nth-child(2),.t span,.pzh b{color:#c9b2ff!important}
 </style></head><body>
 <main id="app"></main>
 <nav class="tabs" id="tabs" aria-label="Navigation"></nav>
@@ -1598,7 +1630,7 @@ function vTours(){if(plSel)return plPick();if(wmSel)return wmPick();const T=S.to
   <section class="card"><h2>Neues Turnier</h2><div class="lbl">Spieler</div>${pl.length?`<div class="chips">${pl.map(p=>`<button class="chip ${p.id===st.pid?'on':''}" data-a="pid" data-v="${esc(p.id)}" style="--pc:${colorOf(p.id)}">${plAv(p.id,'xs')}<span class="cnm">${esc(p.name)}</span></button>`).join('')}</div>`:'<div class="empty">Lege zuerst einen Spieler an.</div>'}
   <div class="lbl">Spielform</div><div class="seg">${[501,301,201].map(n=>`<button class="${(st.tstart||501)===n?'on':''}" data-a="tstart" data-v="${n}">${n}</button>`).join('')}</div><div class="seg" style="margin-top:8px"><button class="${S.set.tdout!==false?'on':''}" data-a="tout" data-v="do">Double Out</button><button class="${S.set.tdout===false?'on':''}" data-a="tout" data-v="so">Single Out</button></div><p class="hint">Gilt für das Turnier, das du als Nächstes startest. Sätze und Legs bleiben wie im Original.</p>
   <div class="tgrid">${Object.entries(TDEF).map(([k,d])=>`<div class="tc"><b>${d.n}</b><span>${d.sub}</span><small>${d.rounds}</small><button class="go" data-a="tnew" data-v="${k}" ${st.pid?'':'disabled'}>${k==='pl'?'Teilnehmer wählen':'Starten'}</button></div>`).join('')}</div>
-  <p class="hint" style="margin-top:14px">Es läuft immer ein Turnier. Es wird automatisch gespeichert, auch mitten in einem Spiel. Startest du ein neues, wird das laufende gelöscht, deine gespielten Spiele bleiben in der Statistik. Gespielt wird Double Out. Deine Gegner sind PDC-Bots mit der normalen Bot-Stärke (3 % unter deinem Average). Spiele ohne dich werden nach der aktuellen Form der Profis ausgewürfelt.</p></section>
+  <p class="hint" style="margin-top:14px">Es läuft immer ein Turnier. Es wird automatisch gespeichert, auch mitten in einem Spiel. Startest du ein neues, wird das laufende gelöscht, deine gespielten Spiele bleiben in der Statistik. Double oder Single Out wählst du oben. Deine Gegner sind PDC-Bots: Sie spielen auf Basis deiner Form, stärker je besser ihr Ranglistenplatz (Nr. 1 etwa 105 %, ab Platz 129 etwa 95 %), mit Tagesform und etwas stärker ab dem Halbfinale. Spiele ohne dich werden nach der aktuellen Form der Profis ausgewürfelt.</p></section>
   ${fin.length?`<h2 class="sec">Abgeschlossen</h2><div class="gl">${fin.map(t=>`<button class="gi" data-a="topen" data-v="${esc(t.id)}" style="text-align:left;width:100%;color:inherit;font:inherit"><div><strong>${TDEF[t.type].n}</strong><br><small>${new Date(t.date).toLocaleDateString('de-DE')} · ${esc(t.reg.me.n)} · ${esc(myResult(t))}</small></div><b class="w">${t.champ==='me'?trophySvg(t.type,'mini'):''}${esc(tName(t,t.champ))}</b></button>`).join('')}</div>`:''}`;}
 function vTour(T){const st=T.stages[T.si],m=userMatch(T),d=T.career?{n:T.name}:T.cpl?{n:'Premier League',sub:'8 Spieler, 7 Spieltage von Februar bis Mai (jeder trifft im Viertelfinale einmal auf jeden). Die Top 4 erreichen die Play-offs. Zählt nicht für die Order of Merit.',rounds:'Spieltag first to 6 Legs · Play-off-HF 10 · Finale 11'}:TDEF[T.type];let top='',body='';
   const hums=Object.keys(T.reg).filter(id=>isHum(T,id));
@@ -1941,7 +1973,7 @@ function vCareer(){const C=S.career;cMig(C);if(C){cInit(C);if(!C.goals||C.goals.
   if(!C){const pl=S.players,st=S.set;if(!pl.find(p=>p.id===st.pid))st.pid=pl[0]?.id||null;
     return head+`<section class="card"><h2>Neue Karriere</h2><p class="hint">Du spielst die komplette PDC-Saison: World Masters, 8 Players Championships, 8 European-Tour-Turniere, UK Open, World Matchplay, World Grand Prix, EM, Grand Slam, Players Championship Finals und WM. Preisgelder wie 2026; Players Championships und European Tour sind auf je 8 Turniere verdichtet und zahlen dafür entsprechend mehr. Alle starten bei £0, die Setzung für das erste Turnier kommt aus der aktuellen Weltrangliste. Wo eine Mindestplatzierung nötig ist und du sie nicht hast, kannst du dich über einen kurzen Qualifier ins Feld spielen.</p>
     <div class="lbl">Spieler</div>${pl.length?`<div class="chips">${pl.map(p=>`<button class="chip ${p.id===st.pid?'on':''}" data-a="pid" data-v="${esc(p.id)}" style="--pc:${colorOf(p.id)}">${plAv(p.id,'xs')}<span class="cnm">${esc(p.name)}</span></button>`).join('')}</div>`:'<div class="empty">Lege zuerst einen Spieler an.</div>'}
-    <p class="hint">Spielform (501, 301, 201) und Double oder Single Out wählst du vor jedem einzelnen Turnier. Sätze und Legs bleiben wie im Original. PDC-Bots spielen gegen dich 3 % unter deinem Average.</p><button class="go" data-a="cnew" ${st.pid?'':'disabled'}>Karriere starten</button></section>`;}
+    <p class="hint">Spielform (501, 301, 201) und Double oder Single Out wählst du vor jedem einzelnen Turnier. Sätze und Legs bleiben wie im Original. PDC-Bots spielen auf Basis deiner Form, stärker je besser ihr Platz in deiner Order of Merit, mit Tagesform, Formkurve und etwas stärker ab dem Halbfinale.</p><button class="go" data-a="cnew" ${st.pid?'':'disabled'}>Karriere starten</button></section>`;}
   const R=cList(C,'tot'),pos=R.indexOf('me')+1,q=S.players.find(x=>x.id===C.pid);let main='';
   if(!C.tro){C.tro=C.res.filter(r=>r.me==='Turniersieg'&&CAL[r.i]).map(r=>({k:CAL[r.i][0],n:r.n,s:C.season,d:Date.now()}));}
   const me=`<section class="ccard"><div class="vs1">${plAv(C.pid,'big')}<span><b>${esc(q?q.name:'Du')}</b><small>Saison ${C.season} · Turnier ${Math.min(C.idx+1,CAL.length)} von ${CAL.length}</small></span></div>
@@ -1968,7 +2000,8 @@ function vCareer(){const C=S.career;cMig(C);if(C){cInit(C);if(!C.goals||C.goals.
 /* Ansichten */
 function botInfo(pid){const pr=botProfile(pid,S.set.dout,S.set.start);
   const oi=/^p\d+$/.test(S.set.opp||'')?+S.set.opp.slice(1):-1,bn=PROS[oi]?PROS[oi][1]:'V-Bot';
-  return `<div class="botinfo">${BOT}<p><b>${esc(bn)}</b> spielt mit Ø <b>${f2(pr.target)}</b> – 3 % unter ${pr.n>=5?`deinem Ø ${f2(pr.base)} der letzten ${pr.n} Aufnahmen`:'dem Startwert 45,00 (noch zu wenige Aufnahmen)'}.</p></div>`;}
+  const f=PROS[oi]?rankF(PROS[oi][0]):.99,base=pr.n>=5?pr.base:45;
+  return `<div class="botinfo">${BOT}<p><b>${esc(bn)}</b> spielt mit etwa Ø <b>${f2(base*f)}</b> – ${Math.round(f*100)} % ${pr.n>=5?`deines Ø ${f2(pr.base)} der letzten ${pr.n} Aufnahmen`:'des Startwerts 45,00 (noch zu wenige Aufnahmen)'}${PROS[oi]?' (Weltranglisten-Platz '+PROS[oi][0]+')':''}, dazu Tagesform ±4 %.</p></div>`;}
 function vPlay(){const st=S.set,pl=S.players;if(!pl.find(p=>p.id===st.pid))st.pid=pl[0]?.id||null;
   const g=S.cur,res=g?`<button class="resume" data-a="resume"><span>Laufendes Spiel</span><b>${g.start} · ${esc(pname(g))}${N(g)===2?' vs. '+esc(oppName(g)):''}</b><i>Fortsetzen →</i></button>`:'';
   return `<header class="top home">${LOGO}<div><h1>${WM()}</h1><p>Jede Aufnahme zählt.</p></div></header>${res}
