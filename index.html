@@ -690,6 +690,17 @@ body::before{content:"";position:fixed;inset:-8%;z-index:0;pointer-events:none;
  linear-gradient(118deg,transparent 62%,rgba(40,120,255,.34) 70%,transparent 77%,rgba(140,70,255,.42) 83%,transparent 89%,rgba(236,64,160,.5) 94%,transparent 98%) bottom right/50% 40% no-repeat;filter:blur(26px);opacity:.8}
 #app{position:relative;z-index:1}
 .card{background:linear-gradient(118deg,transparent 0 2%,rgba(236,64,160,.22) 5%,transparent 9%,rgba(140,70,255,.18) 12%,transparent 17%,rgba(40,120,255,.14) 20%,transparent 26%) top left/70% 100% no-repeat,linear-gradient(118deg,transparent 74%,rgba(40,120,255,.12) 80%,transparent 85%,rgba(140,70,255,.14) 89%,transparent 93%,rgba(236,64,160,.18) 96%,transparent 99%) bottom right/70% 100% no-repeat,#17181d;border:1px solid rgba(255,255,255,.08)}
+
+/* Tastatur-Modus: TV-Ansicht ohne Zahlenfeld */
+body.kbd .gwrap{grid-template-columns:1fr!important;gap:12px;max-width:min(100%,940px);margin:0 auto}
+body.kbd .gwrap>.lcol{display:contents}
+body.kbd .gwrap>.lcol>*:first-child{order:1;zoom:1.25;width:calc(100% / 1.25);justify-self:center;filter:drop-shadow(0 22px 40px rgba(0,0,0,.6))}
+body.kbd .gwrap>.ctl{order:2;width:min(100%,780px);margin:4px auto 0}
+body.kbd .gwrap>.lcol>.live{order:3;width:min(100%,780px);margin:0 auto}
+body.kbd .gwrap .pad{display:none!important}
+body.kbd .gwrap .sug{min-height:44px}
+body.kbd .gwrap .disp{cursor:pointer;position:relative}
+body.kbd .gwrap .disp::after{content:"Antippen für Zahlenfeld";position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:600 10px Inter,sans-serif;letter-spacing:.08em;color:var(--mute);opacity:.6;pointer-events:none}
 </style></head><body>
 <main id="app"></main>
 <nav class="tabs" id="tabs" aria-label="Navigation"></nav>
@@ -2179,11 +2190,18 @@ document.addEventListener('submit',e=>{if(e.target.id!=='pform')return;e.prevent
   const gr=parseFloat(String(f.get('g')||'').replace(',','.')),cc=String(f.get('c')||''),nt=String(f.get('nat')||''),d={name,nat:FL[nt]?nt:'',mono:String(f.get('mono')||'').trim().slice(0,4),nick:String(f.get('nick')||'').trim(),dart:String(f.get('dart')||'').trim(),g:Number.isFinite(gr)?gr:null,c:PAL.some(x=>x.c===cc)?cc:PAL[0].c};
   d.ts=Date.now();const ex=S.players.find(p=>p.id===editId);if(ex)Object.assign(ex,d);else{const p={id:uid(),...d};S.players.push(p);if(!S.set.pid)S.set.pid=p.id;}
   editId=null;syncProfile();render();});
+
+/* Tastatur-Modus (pro Gerät gemerkt): an beim ersten Tastendruck, aus beim Antippen der Eingabezeile */
+function kbdSet(on){on=!!on;try{localStorage.setItem('d5kbd',on?'1':'');}catch(e){}if(document.body.classList.contains('kbd')!==on){document.body.classList.toggle('kbd',on);}}
+try{if(localStorage.getItem('d5kbd'))document.body.classList.add('kbd');}catch(e){}
+document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('kbd')||V!=='game')return;if(e.target.closest&&e.target.closest('.disp')&&!e.target.closest('.bust')){kbdSet(false);}},true);
 document.addEventListener('keydown',e=>{if(V!=='game'||!S.cur||e.target.tagName==='INPUT')return;
   if(modal){if(pendV&&/^[0-3]$/.test(e.key)){const b=document.querySelector(`[data-a="dd"][data-v="${e.key}"]`);if(b)b.click();return;}if(e.key==='Escape'&&(pendCo!=null||pendV)){modal=null;pendCo=null;pendV=null;render();}return;}
   /* Externe Tastatur: Ziffern auch vom Nummernblock (auch bei ausgeschaltetem NumLock), Enter/Backspace; ein Tastendruck beendet die Wechsel-Animation sofort */
   const NP={Numpad0:'0',Numpad1:'1',Numpad2:'2',Numpad3:'3',Numpad4:'4',Numpad5:'5',Numpad6:'6',Numpad7:'7',Numpad8:'8',Numpad9:'9'};
   let k=/^[0-9]$/.test(e.key)?e.key:NP[e.code]||null;const ent=e.key==='Enter'||e.code==='NumpadEnter',bs=e.key==='Backspace'||e.key==='Delete';
+  /* Tastatur-Modus: beim ersten echten Tastendruck Zahlenfeld ausblenden, Scoreboard groß */
+  {const kk=(e.key||'').toLowerCase();if(/^[0-9]$/.test(e.key)||/^Numpad/.test(e.code||'')||e.key==='Enter'||e.key==='Backspace'||kk==='c'||kk==='b')kbdSet(true);}
   /* C = Checkout (Rest wird direkt als Finish übernommen), B = Bust – ohne Enter */
   const kc=(e.key||'').toLowerCase();if((kc==='c'||kc==='b')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(seqOn){clearTimeout(seqT);seqOn=false;const sq=$('#seq');if(sq)sq.innerHTML='';render();}
     const btn=kc==='c'?document.querySelector('button.sug.co:not([disabled])'):document.querySelector('button[data-a="bust"]:not([disabled])');if(btn)btn.click();return;}
