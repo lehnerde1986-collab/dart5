@@ -1356,7 +1356,13 @@ function simMatch(T,m,f){const fa=tForm(T,m.a)+gauss()*3.6,fb=tForm(T,m.b)+gauss
   m.ra=ra;m.rb=rb;m.w=ra>rb?m.a:m.b;m.va=acc[0].d?+(acc[0].p/acc[0].d*3).toFixed(2):+fa.toFixed(2);m.vb=acc[1].d?+(acc[1].p/acc[1].d*3).toFixed(2):+fb.toFixed(2);}
 function grpTable(st,g){const t={};g.ids.forEach(id=>t[id]={w:0,lw:0,ll:0});st.mds.flat().forEach(m=>{if(!m.w||!t[m.a]||!t[m.b])return;t[m.w].w++;t[m.a].lw+=m.ra;t[m.a].ll+=m.rb;t[m.b].lw+=m.rb;t[m.b].ll+=m.ra;});
   g.st=t;return g.ids.slice().sort((a,b)=>t[b].w-t[a].w||(t[b].lw-t[b].ll)-(t[a].lw-t[a].ll)||t[b].lw-t[a].lw);}
-function closeRound(T,st){const ms=mNow(st);
+/* Formkurve pro Spieler (letzte 5 Matches, Sieg/Niederlage) für die Karriere mitschreiben */
+function fRec(T,ms){try{const C=S.career;if(!T||!T.career||!C)return;C.fl=C.fl||{};const put=(id,w)=>{if(!id)return;const a=C.fl[id]||(C.fl[id]=[]);a.push(w?1:0);if(a.length>5)a.splice(0,a.length-5);};
+  (ms||[]).forEach(m=>{if(!m||!m.w||!m.a||!m.b)return;put(m.a,m.w===m.a);put(m.b,m.w===m.b);});}catch(e){}}
+/* Rückblick, falls noch keine Formkurve mitgeschrieben ist: aus den Preisgeldstufen der letzten Turniere abgeleitet */
+function fLed(C,id){const ks=Object.keys(C.led||{}).filter(k=>+k.split(':')[0]>=1).sort((a,b)=>{const[x1,y1]=a.split(':').map(Number),[x2,y2]=b.split(':').map(Number);return x1-x2||y1-y2;});const seq=[];
+  ks.forEach(k=>{const M=C.led[k]||{},a=M[id];if(!a)return;const lv=[...new Set(Object.values(M).filter(x=>x>0))].sort((x,y)=>x-y),i=lv.indexOf(a),top=i===lv.length-1;for(let j=0;j<i;j++)seq.push(1);if(top)seq.push(1);else seq.push(0);});return seq.slice(-5);}
+function closeRound(T,st){const ms=mNow(st);fRec(T,ms);
   if(st.type==='grp'){st.md++;if(st.md<st.mds.length)return;const G=st.groups.map(g=>(g.tab=grpTable(st,g)));
     if(st.adv===1){const Wn=G.map(o=>o[0]);if(!Wn.some(id=>isHum(T,id)))T.out=true;st.done=true;T.stages.push(Object.assign(koStage(pairUp(Wn),st.kofmt),{prize:st.koprize}));T.si++;return;}
     if(!G.some(o=>o.slice(0,2).some(id=>isHum(T,id))))T.out=true;
@@ -1442,11 +1448,11 @@ const BOARDICON=`<svg viewBox="0 0 40 40" class="sbd" aria-hidden="true"><circle
 function h2hHtml(g){try{const T=g.tid?getT(g.tid):null,C=S.career;if(!T||!T.career||!C||!g.bot)return '';const oid=g.bot.id,L=(C.mlog||[]);
   const vs=L.filter(e=>e.o===oid),w=vs.filter(e=>e.w).length,l=vs.length-w;const my=L.filter(e=>Number.isFinite(e.av)&&!e.sim).slice(-5),myAv=my.length?my.reduce((a,e)=>a+e.av,0)/my.length:NaN;
   const R=cList(C,'tot'),rk=id=>R.indexOf(id)+1,reg=T.reg[oid]||{},oAv=Number.isFinite(reg.f)?reg.f:NaN;let fm={};try{fm=cForm(C);}catch(e){}
-  const dots=L.slice(-5).map(e=>`<span class="fd ${e.w?'w':'l'}"></span>`).join('')||'–',ofm=fm[oid]>0?'↗ gut':fm[oid]<0?'↘ schwach':'→ normal';
+  const dots=L.slice(-5).map(e=>`<span class="fd ${e.w?'w':'l'}"></span>`).join('')||'–',ofs=((C.fl&&C.fl[oid]&&C.fl[oid].length)?C.fl[oid]:fLed(C,oid)),ofm=ofs.length?ofs.map(w=>`<span class="fd ${w?'w':'l'}"></span>`).join(''):'–';
   const last=vs[vs.length-1];
   return `<div class="h2h">${vs.length?`<div class="hr"><b>${w}</b><span>Siege im direkten Duell</span><b>${l}</b></div>`:`<div class="hr one"><span>Erstes Duell</span></div>`}
    <div class="hr"><b>${Number.isFinite(myAv)?f2(myAv):'–'}</b><span>Ø letzte 5 Matches / Form-Ø</span><b>${Number.isFinite(oAv)?f2(oAv):'–'}</b></div>
-   <div class="hr"><b class="fmd">${dots}</b><span>Form</span><b class="ofm">${ofm}</b></div>
+   <div class="hr"><b class="fmd">${dots}</b><span>Form (letzte 5)</span><b class="fmd">${ofm}</b></div>
    <div class="hr"><b>${rk('me')||'–'}</b><span>Order of Merit</span><b>${rk(oid)||'–'}</b></div>
    ${last?`<div class="last">Letztes Duell: ${esc(last.ev||'')}${last.s?' · Saison '+last.s:''} · ${last.w?'Sieg':'Niederlage'} ${esc(last.sc||'')}</div>`:''}</div>`;}catch(e){return '';}}
 function coin(final){anim=true;const g=S.cur;const HL=hlCard(g);
