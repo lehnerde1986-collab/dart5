@@ -788,6 +788,7 @@ body.kbd .gwrap .disp::after{content:"Antippen für Zahlenfeld";position:absolut
 .tc{background:linear-gradient(160deg,#2a1f45,#18191d 55%,#1d1f24)!important;border-color:rgba(255,255,255,.1)!important}
 .saved{background:rgba(140,70,255,.18)!important;color:#e6dbff!important}
 .cst span,.cinfo b,.or i,.tc small,.champ span,.lt th,.grp>b,.pro i,.bh,.msh em,.ms td:nth-child(2),.t span,.pzh b{color:#c9b2ff!important}
+.sa .sago{margin-top:14px;opacity:0;pointer-events:none;transform:translateY(8px);transition:.4s .5s}.sa.done .sago{opacity:1;pointer-events:auto;transform:none}
 </style></head><body>
 <main id="app"></main>
 <nav class="tabs" id="tabs" aria-label="Navigation"></nav>
@@ -1455,10 +1456,10 @@ function coin(final){anim=true;const g=S.cur;const HL=hlCard(g);
       <div class="sar"><div class="sap" id="c0">${avA}<i class="bdi">${BOARDICON}</i><b>${nA}</b><small>${nick(g.pid)}</small></div>
       <div class="smid"><div class="strk"><i></i></div><span class="slb">AUSBULLEN</span></div>
       <div class="sap" id="c1">${avB}<i class="bdi">${BOARDICON}</i><b>${nB}</b><small>${nkB}</small></div></div>
-      <div class="sares" id="ct">&nbsp;</div>${h2hHtml(g)}</div>`;render();
+      <div class="sares" id="ct">&nbsp;</div>${h2hHtml(g)}<button class="go gbtn sago" data-a="sago">Spiel starten <kbd>Enter ↵</kbd></button></div>`;render();
     const k=11+final;let t=0;const step=()=>{const a=$('#c0'),b=$('#c1');if(!a||!b){anim=false;return;}a.classList.toggle('on',t%2===0);b.classList.toggle('on',t%2===1);t++;
       if(t<k)setTimeout(step,60+t*t*2.4);else{const w=final===0?a:b,o=final===0?b:a;w.classList.add('won');o.classList.add('lost');const dlg=document.querySelector('.sa');if(dlg)dlg.classList.add('done');
-        $('#ct').textContent=(final===0?g.pname:oppName(g))+' beginnt!';say((final===0?pname(g):oppName(g))+', to throw first. Game on!');setTimeout(()=>{anim=false;modal=null;render();maybeBot();},h2hHtml(g)?3400:2200);}};setTimeout(step,350);};
+        $('#ct').textContent=(final===0?g.pname:oppName(g))+' beginnt!';say((final===0?pname(g):oppName(g))+', to throw first. Game on!');anim=false;}};setTimeout(step,350);};
   if(HL){modal=`${HL}`;render();setTimeout(go,3600);}else go();}
 let pendNew=null;
 function runningTours(){return S.tours.filter(t=>!t.done);}
@@ -2264,7 +2265,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'plopen':{const C=S.career;if(!C||!C.plg||!C.plg.T)break;cEv=false;cPL=true;tView=C.plg.T.id;tSel=null;bFrom=null;render();window.scrollTo(0,0);}break;
   case'plsimc':{const C=S.career;if(!C||!C.plg||!C.plg.T)break;const T=C.plg.T;if(S.cur&&S.cur.tid===T.id){modal=`<h3>Laufendes Spiel</h3><p>Du hast in diesem Spieltag ein Spiel angefangen. Beende oder verwirf es zuerst.</p><button class="go" data-a="mclose">OK</button>`;render();break;}if(plIsDue(C,T))plSim(T,false);plCheck(C);syncCareer();render();}break;
   case'plsim':case'plsimall':{const T=getT(tView);if(!T)break;if(S.cur&&S.cur.tid===T.id){modal=`<h3>Laufendes Spiel</h3><p>Du hast in diesem Spieltag ein Spiel angefangen. Beende oder verwirf es zuerst.</p><button class="go" data-a="mclose">OK</button>`;render();break;}if(T.cpl&&S.career&&!plIsDue(S.career,T))break;plSim(T,a==='plsimall'&&!T.cpl);if(T.cpl&&S.career)plCheck(S.career);tSel=null;render();}break;
-  case'sycheck':syCheck();break;case'dexp':dataExport();break;
+  case'sycheck':syCheck();break;case'sago':if(!anim){modal=null;render();maybeBot();}break;case'dexp':dataExport();break;
   case'dexpcp':{const tx=window.__exp||'';(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>{modal=`<h3>Kopiert</h3><p>Die Daten sind in der Zwischenablage. Füge sie in der neuen App unter „Importieren“ ein.</p><button class="go" data-a="mclose">OK</button>`;render();}).catch(()=>{modal=`<h3>Daten kopieren</h3><p>Markiere den Text und kopiere ihn:</p><textarea class="imptx" readonly>${esc(tx)}</textarea><button class="go" data-a="mclose">Fertig</button>`;render();});}break;
   case'dimp':modal=`<h3>Daten importieren</h3><p>Wähle die Sicherungsdatei aus oder füge die kopierten Daten ein. Die Daten auf diesem Gerät werden dabei ersetzt.</p><input type="file" id="impf" accept=".json,application/json"><textarea class="imptx" id="impt" placeholder="…oder Daten hier einfügen"></textarea><div class="row"><button class="ghost" data-a="mclose">Abbrechen</button><button class="go" data-a="dimpgo">Importieren</button></div>`;render();break;
   case'dimpgo':{const f=document.getElementById('impf'),ta=document.getElementById('impt');const go=txt=>{const err=dataImport(txt);modal=err?`<h3>Import fehlgeschlagen</h3><p>${err}</p><button class="go" data-a="mclose">OK</button>`:`<h3>Import fertig</h3><p>${S.players.length} Spieler, ${S.games.length} Spiele, ${S.tours.length} Turniere${S.career?' und deine Karriere':''} sind übernommen und werden synchronisiert.</p><button class="go" data-a="mclose">OK</button>`;render();};
@@ -2296,7 +2297,7 @@ function kbdSet(on){on=!!on;try{localStorage.setItem('d5kbd',on?'1':'');}catch(e
 try{if(localStorage.getItem('d5kbd'))document.body.classList.add('kbd');}catch(e){}
 document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('kbd')||V!=='game')return;if(e.target.closest&&e.target.closest('.disp')&&!e.target.closest('.bust')){kbdSet(false);}},true);
 document.addEventListener('keydown',e=>{if(V!=='game'||!S.cur||e.target.tagName==='INPUT')return;
-  if(modal&&(e.key==='Enter'||e.code==='NumpadEnter')){const nb=document.querySelector('#modal button[data-a="nextleg"],#modal button[data-a="totour"]');if(nb){e.preventDefault();nb.click();return;}}
+  if(modal&&(e.key==='Enter'||e.code==='NumpadEnter')){const nb=document.querySelector('#modal button[data-a="nextleg"],#modal button[data-a="totour"],#modal .sa.done button[data-a="sago"]');if(nb){e.preventDefault();nb.click();return;}}
   if(modal){if(pendV&&/^[0-3]$/.test(e.key)){const b=document.querySelector(`[data-a="dd"][data-v="${e.key}"]`);if(b)b.click();return;}if(e.key==='Escape'&&(pendCo!=null||pendV)){modal=null;pendCo=null;pendV=null;render();}return;}
   /* Externe Tastatur: Ziffern auch vom Nummernblock (auch bei ausgeschaltetem NumLock), Enter/Backspace; ein Tastendruck beendet die Wechsel-Animation sofort */
   const NP={Numpad0:'0',Numpad1:'1',Numpad2:'2',Numpad3:'3',Numpad4:'4',Numpad5:'5',Numpad6:'6',Numpad7:'7',Numpad8:'8',Numpad9:'9'};
