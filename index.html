@@ -827,6 +827,15 @@ body.kbd .gwrap .disp::after{content:"Antippen für Zahlenfeld";position:absolut
 .go,.gbtn{background:linear-gradient(#2a2c34,#2a2c34) padding-box,linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff) border-box!important;border:3px solid transparent!important;color:#fff!important;text-shadow:none!important;box-shadow:0 0 18px -4px #8c46ffaa!important}
 .go:disabled{filter:grayscale(1) brightness(.75);box-shadow:none!important}
 .gbtn kbd{background:rgba(255,255,255,.14)}
+/* Spieler-Reiter: Startseite mit Kacheln */
+.ptg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ptl{aspect-ratio:1.15;border-radius:24px;background:var(--p1);border:1px solid rgba(255,255,255,.09);display:grid;align-content:center;justify-items:center;gap:8px;text-align:center;padding:12px;color:#fff;cursor:pointer}
+.ptl i{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:#2a2c34}.ptl svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ptl b{font:700 19px Barlow,sans-serif}.ptl small{color:var(--mute);font-size:13px}
+.ptl.hi{background:linear-gradient(var(--p1),var(--p1)) padding-box,linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff) border-box;border:3px solid transparent;box-shadow:0 0 18px -4px #8c46ffaa}
+.ptl:active{transform:scale(.98)}
+@media (min-width:900px){.ptg{grid-template-columns:repeat(4,1fr)}}
+.pbk{display:flex;align-items:center;gap:12px;margin:0 0 14px}.pbk b{font:800 22px Barlow,sans-serif}
 </style></head><body>
 <main id="app"></main>
 <nav class="tabs" id="tabs" aria-label="Navigation"></nav>
@@ -915,7 +924,7 @@ let cPL=false;
 const goTour=TT=>{if(TT&&TT.career){V='career';cEv=true;cPL=false;}else if(TT&&TT.cpl){V='career';cPL=true;cEv=false;}else V='tours';};
 let cTab='home',cEv=false,cAll=false,seqOn=false,seqT=null;
 let tView=null,tSel=null,bFrom=null,plSel=null,pendP=0;
-let V='play',entry='',errMsg='',botT=null,modal=null,pendCo=null,statPid=null,statStart=null,statOut=null,editId=null,chartPts=[],ro=null,anim=false;
+let V='play',entry='',errMsg='',botT=null,modal=null,pendCo=null,statPid=null,statStart=null,statOut=null,editId=null,pTab=null,chartPts=[],ro=null,anim=false;
 
 /* Spiel-Helfer */
 const N=g=>g.mode==='bot'||g.mode==='pvp'?2:1;
@@ -2166,8 +2175,13 @@ function dataImport(txt){let o;try{o=JSON.parse(txt);}catch(e){return 'Die Datei
   S.players=s.players||[];S.games=s.games||[];S.tours=s.tours||[];S.career=s.career||null;S.cur=s.cur||null;if(s.set)S.set=Object.assign(S.set,s.set);if(S.career){S.career.ts=Date.now();try{cMig(S.career);}catch(e){}}
   saveLocal();try{syncProfile();S.games.forEach(syncGame);S.tours.forEach(syncTour);if(S.career)syncCareer();syncCur();}catch(e){}return '';}
 function vPlayers(){const e=S.players.find(p=>p.id===editId),used=new Set(S.players.filter(p=>p!==e).map(p=>colorOf(p.id))),cur=e?colorOf(e.id):(PAL.find(c=>!used.has(c.c))||PAL[S.players.length%PAL.length]).c;
-  return `<header class="top">${LOGO}<div><h1>Spieler</h1><p>${S.players.length} angelegt</p></div></header>
-  <form class="card" id="pform" autocomplete="off"><h2>${e?'Spieler bearbeiten':'Neuer Spieler'}</h2>
+  const PI={users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.2 2.5 3.5 5.4"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',sync:'<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>',bot:'<svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>'};
+  const T=[['list','users','Meine Spieler',S.players.length+' angelegt'],['new','plus',e?'Spieler bearbeiten':'Neuer Spieler',e?esc(e.name):'anlegen'],['sync','sync','Daten & Sync',window.D5SA?'Sync-Code, Export':'Export'],['bots','bot','PDC-Bots',PROS.length+' Profis']];
+  const head=`<header class="top">${LOGO}<div><h1>Spieler</h1><p>${S.players.length} angelegt</p></div></header>`;
+  if(!pTab)return head+`<div class="ptg">${T.map(([k,i,t,sub],n)=>`<button class="ptl ${n===0?'hi':''}" data-a="ptab" data-v="${k}"><i>${PI[i]}</i><b>${t}</b><small>${sub}</small></button>`).join('')}</div>`;
+  const pcur=T.find(x=>x[0]===pTab)||T[0];
+  const back=`<div class="pbk"><button class="ib" data-a="ptab" data-v="" aria-label="Zurück"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M15 6l-6 6 6 6"/></svg></button><b>${pcur[2]}</b></div>`;
+  const PFORM=`<form class="card" id="pform" autocomplete="off"><h2>${e?'Spieler bearbeiten':'Neuer Spieler'}</h2>
   <label class="fld"><span>Name</span><input name="name" required maxlength="30" value="${esc(e?.name)}"></label>
   <div class="two"><label class="fld"><span>Land</span><select name="nat" class="sel"><option value="">Keine Flagge</option>${CTRY.map(c=>`<option value="${c[0]}" ${e?.nat===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select></label>
   <label class="fld"><span>Monogramm</span><input name="mono" maxlength="4" value="${esc(e?.mono)}" placeholder="automatisch"></label></div>
@@ -2175,9 +2189,10 @@ function vPlayers(){const e=S.players.find(p=>p.id===editId),used=new Set(S.play
   <label class="fld"><span>Dart (Hersteller / Modell)</span><input name="dart" maxlength="40" value="${esc(e?.dart)}" placeholder="z. B. Steeldart 90 % Tungsten"></label>
   <label class="fld"><span>Gewicht in Gramm</span><input name="g" type="number" inputmode="decimal" min="10" max="60" step="0.5" value="${esc(e?.g??'')}" placeholder="z. B. 22"></label>
   <div class="fld"><span>Farbe</span><div class="sw" role="radiogroup">${PAL.map(c=>`<label class="${used.has(c.c)&&c.c!==cur?'taken':''}"><input type="radio" name="c" value="${c.c}" ${c.c===cur?'checked':''}><span style="--pc:${c.c}"></span>${c.n}</label>`).join('')}</div></div>
-  <div class="row"><button class="go" type="submit">${e?'Speichern':'Spieler anlegen'}</button>${e?'<button type="button" class="ghost" data-a="pcancel">Abbrechen</button>':''}</div></form>
-  <div class="plist">${S.players.map(p=>{const h=hist(p.id);return `<div class="pl" style="--pc:${colorOf(p.id)}">${plAv(p.id)}<div class="pi"><b>${esc(p.name)}${p.nick?' <small style="display:inline">„'+esc(p.nick)+'“</small>':''}</b><small>${esc(p.dart||'Dart nicht angegeben')}${p.g?' · '+esc(String(p.g).replace('.',','))+' g':''}</small><small>Ø letzte ${h.length} Aufnahmen: ${f2(avgOf(h))}</small></div><button class="ib" data-a="pedit" data-v="${esc(p.id)}" aria-label="Bearbeiten">${ic('edit')}</button><button class="ib" data-a="pdel" data-v="${esc(p.id)}" aria-label="Löschen">${ic('trash')}</button></div>`;}).join('')}</div>
-  ${dataCard()}<details class="card sec pdc"><summary><span>PDC-Bots · ${PROS.length} Spieler</span><small>Nur als Bots wählbar · Order of Merit, Stand ${OOM_STAND}</small></summary><div class="prol">${prk().map(i=>[PROS[i],i]).map(([q,i])=>`<div class="pro"><i>${q[0]<=200?q[0]:'–'}</i>${proAv(i,'sm')}<span><b>${esc(q[1])}</b><small>${[q[2]?'„'+esc(q[2])+'“':'',esc(proDart(q))].filter(Boolean).join(' · ')}</small></span><em>${f2(proForm(i))}${(OOM26[i]||[0])[0]?`<small class="oomm">${gbp(OOM26[i][0])}</small>`:''}</em></div>`).join('')}</div><p class="hint">Links der Platz in der Order of Merit (Top 200, Stand ${OOM_STAND}), darunter das Preisgeld der letzten zwei Jahre. Rechts die Form: der veröffentlichte Jahres-Average 2026, wo vorhanden, sonst aus dem Ranglistenplatz geschätzt.</p></details>`;}
+  <div class="row"><button class="go" type="submit">${e?'Speichern':'Spieler anlegen'}</button>${e?'<button type="button" class="ghost" data-a="pcancel">Abbrechen</button>':''}</div></form>`;
+  const PLIST=`<div class="plist">${S.players.map(p=>{const h=hist(p.id);return `<div class="pl" style="--pc:${colorOf(p.id)}">${plAv(p.id)}<div class="pi"><b>${esc(p.name)}${p.nick?' <small style="display:inline">„'+esc(p.nick)+'“</small>':''}</b><small>${esc(p.dart||'Dart nicht angegeben')}${p.g?' · '+esc(String(p.g).replace('.',','))+' g':''}</small><small>Ø letzte ${h.length} Aufnahmen: ${f2(avgOf(h))}</small></div><button class="ib" data-a="pedit" data-v="${esc(p.id)}" aria-label="Bearbeiten">${ic('edit')}</button><button class="ib" data-a="pdel" data-v="${esc(p.id)}" aria-label="Löschen">${ic('trash')}</button></div>`;}).join('')}</div><button class="go" data-a="ptab" data-v="new" style="margin-top:14px;width:100%">+ Neuer Spieler</button>`;
+  const PBOTS=`<details class="card sec pdc" open><summary><span>PDC-Bots · ${PROS.length} Spieler</span><small>Nur als Bots wählbar · Order of Merit, Stand ${OOM_STAND}</small></summary><div class="prol">${prk().map(i=>[PROS[i],i]).map(([q,i])=>`<div class="pro"><i>${q[0]<=200?q[0]:'–'}</i>${proAv(i,'sm')}<span><b>${esc(q[1])}</b><small>${[q[2]?'„'+esc(q[2])+'“':'',esc(proDart(q))].filter(Boolean).join(' · ')}</small></span><em>${f2(proForm(i))}${(OOM26[i]||[0])[0]?`<small class="oomm">${gbp(OOM26[i][0])}</small>`:''}</em></div>`).join('')}</div><p class="hint">Links der Platz in der Order of Merit (Top 200, Stand ${OOM_STAND}), darunter das Preisgeld der letzten zwei Jahre. Rechts die Form: der veröffentlichte Jahres-Average 2026, wo vorhanden, sonst aus dem Ranglistenplatz geschätzt.</p></details>`;
+  return head+back+(pTab==='new'?PFORM:pTab==='sync'?dataCard():pTab==='bots'?PBOTS:PLIST);}
 function vStats(){const pl=S.players;if(!pl.find(p=>p.id===statPid))statPid=pl.find(p=>p.id===S.set.pid)?S.set.pid:pl[0]?.id;
   const head=`<header class="top">${LOGO}<div><h1>Statistik</h1><p>Abgeschlossene Spiele</p></div></header>`;
   if(!pl.length)return head+'<div class="empty">Lege zuerst einen Spieler an und spiele ein Spiel.</div>';
@@ -2244,7 +2259,7 @@ const setStart=n=>{n=Math.round((Number(n)-1)/100)*100+1;S.set.start=Math.max(10
 /* Ereignisse */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,g=S.cur;
   switch(a){
-  case'nav':stopBot();V=v;editId=null;if(v==='career')cPL=false;modal=null;render();window.scrollTo(0,0);break;
+  case'nav':stopBot();V=v;editId=null;pTab=v==='players'&&!S.players.length?'new':null;if(v==='career')cPL=false;modal=null;render();window.scrollTo(0,0);break;
   case'pid':S.set.pid=v;syncProfile();render();break;
   case'mode':if(v==='pdc'){S.set.mode='bot';if(!/^p\d+$/.test(S.set.opp||''))S.set.opp='p0';}else{S.set.mode=v;if(v==='bot')S.set.opp='';}syncProfile();render();break;
   case'opp':{S.set.opp=v;syncProfile();const y=window.scrollY,l=document.querySelector('.oppl'),ls=l?l.scrollTop:0;render();window.scrollTo(0,y);const l2=document.querySelector('.oppl');if(l2)l2.scrollTop=ls;}break;
@@ -2318,7 +2333,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'plopen':{const C=S.career;if(!C||!C.plg||!C.plg.T)break;cEv=false;cPL=true;tView=C.plg.T.id;tSel=null;bFrom=null;render();window.scrollTo(0,0);}break;
   case'plsimc':{const C=S.career;if(!C||!C.plg||!C.plg.T)break;const T=C.plg.T;if(S.cur&&S.cur.tid===T.id){modal=`<h3>Laufendes Spiel</h3><p>Du hast in diesem Spieltag ein Spiel angefangen. Beende oder verwirf es zuerst.</p><button class="go" data-a="mclose">OK</button>`;render();break;}if(plIsDue(C,T))plSim(T,false);plCheck(C);syncCareer();render();}break;
   case'plsim':case'plsimall':{const T=getT(tView);if(!T)break;if(S.cur&&S.cur.tid===T.id){modal=`<h3>Laufendes Spiel</h3><p>Du hast in diesem Spieltag ein Spiel angefangen. Beende oder verwirf es zuerst.</p><button class="go" data-a="mclose">OK</button>`;render();break;}if(T.cpl&&S.career&&!plIsDue(S.career,T))break;plSim(T,a==='plsimall'&&!T.cpl);if(T.cpl&&S.career)plCheck(S.career);tSel=null;render();}break;
-  case'sycheck':syCheck();break;case'sago':if(!anim){modal=null;render();maybeBot();}break;case'dexp':dataExport();break;
+  case'ptab':pTab=v||null;if(v!=='new')editId=null;render();window.scrollTo(0,0);break;case'sycheck':syCheck();break;case'sago':if(!anim){modal=null;render();maybeBot();}break;case'dexp':dataExport();break;
   case'dexpcp':{const tx=window.__exp||'';(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>{modal=`<h3>Kopiert</h3><p>Die Daten sind in der Zwischenablage. Füge sie in der neuen App unter „Importieren“ ein.</p><button class="go" data-a="mclose">OK</button>`;render();}).catch(()=>{modal=`<h3>Daten kopieren</h3><p>Markiere den Text und kopiere ihn:</p><textarea class="imptx" readonly>${esc(tx)}</textarea><button class="go" data-a="mclose">Fertig</button>`;render();});}break;
   case'dimp':modal=`<h3>Daten importieren</h3><p>Wähle die Sicherungsdatei aus oder füge die kopierten Daten ein. Die Daten auf diesem Gerät werden dabei ersetzt.</p><input type="file" id="impf" accept=".json,application/json"><textarea class="imptx" id="impt" placeholder="…oder Daten hier einfügen"></textarea><div class="row"><button class="ghost" data-a="mclose">Abbrechen</button><button class="go" data-a="dimpgo">Importieren</button></div>`;render();break;
   case'dimpgo':{const f=document.getElementById('impf'),ta=document.getElementById('impt');const go=txt=>{const err=dataImport(txt);modal=err?`<h3>Import fehlgeschlagen</h3><p>${err}</p><button class="go" data-a="mclose">OK</button>`:`<h3>Import fertig</h3><p>${S.players.length} Spieler, ${S.games.length} Spiele, ${S.tours.length} Turniere${S.career?' und deine Karriere':''} sind übernommen und werden synchronisiert.</p><button class="go" data-a="mclose">OK</button>`;render();};
@@ -2331,8 +2346,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'tdel':modal=`<h3>Turnier löschen?</h3><p>Das Turnier wird entfernt. Deine bereits gespielten Spiele bleiben in der Statistik.</p><div class="row" style="margin-top:16px"><button class="ghost" data-a="mclose">Abbrechen</button><button class="go" style="background:#b8574f;box-shadow:none" data-a="tdelok">Löschen</button></div>`;render();break;
   case'tdelok':{const id=tView;S.tours=S.tours.filter(t=>t.id!==id);dbw(P()+'/profile/tours/'+id,null,true);saveLocal();tView=null;modal=null;render();}break;
   case'totour':modal=null;goTour(getT(v));tView=v;tSel=null;render();window.scrollTo(0,0);break;
-  case'pedit':editId=v;render();window.scrollTo(0,0);break;
-  case'pcancel':editId=null;render();break;
+  case'pedit':editId=v;pTab='new';render();window.scrollTo(0,0);break;
+  case'pcancel':editId=null;pTab='list';render();break;
   case'pdel':{const p=S.players.find(x=>x.id===v);if(!p)break;modal=`<h3>${esc(p.name)} löschen?</h3><p>Der Spieler und alle seine abgeschlossenen Spiele werden entfernt.</p><div class="row" style="margin-top:16px"><button class="ghost" data-a="mclose">Abbrechen</button><button class="go" style="background:#b8574f;box-shadow:none" data-a="pdelok" data-v="${esc(v)}">Löschen</button></div>`;render();}break;
   case'pdelok':S.players=S.players.filter(p=>p.id!==v);S.games.filter(x=>x.pid===v).forEach(x=>dbw(P()+'/profile/games/'+x.id,null,true));S.games=S.games.filter(x=>x.pid!==v);if(S.cur&&S.cur.pid===v){S.cur=null;syncCur();}if(editId===v)editId=null;modal=null;syncProfile();render();break;
   case'spid':statPid=v;statStart=null;statOut=null;render();break;
@@ -2343,7 +2358,7 @@ document.addEventListener('change',e=>{if(e.target.id==='voiceSel'){S.set.voice=
 document.addEventListener('submit',e=>{if(e.target.id!=='pform')return;e.preventDefault();const f=new FormData(e.target),name=String(f.get('name')||'').trim();if(!name)return;
   const gr=parseFloat(String(f.get('g')||'').replace(',','.')),cc=String(f.get('c')||''),nt=String(f.get('nat')||''),d={name,nat:FL[nt]?nt:'',mono:String(f.get('mono')||'').trim().slice(0,4),nick:String(f.get('nick')||'').trim(),dart:String(f.get('dart')||'').trim(),g:Number.isFinite(gr)?gr:null,c:PAL.some(x=>x.c===cc)?cc:PAL[0].c};
   d.ts=Date.now();const ex=S.players.find(p=>p.id===editId);if(ex)Object.assign(ex,d);else{const p={id:uid(),...d};S.players.push(p);if(!S.set.pid)S.set.pid=p.id;}
-  editId=null;syncProfile();render();});
+  editId=null;pTab='list';syncProfile();render();window.scrollTo(0,0);});
 
 /* Tastatur-Modus (pro Gerät gemerkt): an beim ersten Tastendruck, aus beim Antippen der Eingabezeile */
 function kbdSet(on){on=!!on;try{localStorage.setItem('d5kbd',on?'1':'');}catch(e){}if(document.body.classList.contains('kbd')!==on){document.body.classList.toggle('kbd',on);}}
