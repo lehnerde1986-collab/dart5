@@ -823,6 +823,10 @@ body.kbd .gwrap .disp::after{content:"Antippen für Zahlenfeld";position:absolut
 .d5box.w2 .lbar{left:16px!important;right:16px!important;bottom:0;height:5px;background:linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff)}
 @media (max-width:700px){.w2wp{min-width:104px;height:100px}.w2 .w2n{font-size:54px}.w2 .w2th{font-size:28px}.w2pl .av{--avs:58px!important}.w2 .w2ln{font-size:30px}.w2 .w2new{font-size:48px}.w2 .w2old{font-size:24px}.w2 .w2sub{font-size:14px}}
 .seq .w2 .av i:not(.spb){padding:0;margin:0;transform:none;background:transparent;letter-spacing:0;border-radius:0}
+/* Große Knöpfe: Grau mit kräftigem Farbverlauf-Rahmen und Leuchten (Variante 2) */
+.go,.gbtn{background:linear-gradient(#2a2c34,#2a2c34) padding-box,linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff) border-box!important;border:3px solid transparent!important;color:#fff!important;text-shadow:none!important;box-shadow:0 0 18px -4px #8c46ffaa!important}
+.go:disabled{filter:grayscale(1) brightness(.75);box-shadow:none!important}
+.gbtn kbd{background:rgba(255,255,255,.14)}
 </style></head><body>
 <main id="app"></main>
 <nav class="tabs" id="tabs" aria-label="Navigation"></nav>
