@@ -46,11 +46,17 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.
 $('miss').onclick=()=>add({miss:true});
 $('del').onclick=()=>{const d=darts[darts.length-1];if(d)fs.doc(base+'/d/'+d.id).delete().catch(()=>{});};
 async function wake(){try{if('wakeLock' in navigator){const w=await navigator.wakeLock.request('screen');document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake();},{once:true});}}catch(e){}}
+function why(e){const c=String((e&&(e.code||e.message))||e||'');
+  return /permission/i.test(c)?'Keine Berechtigung (Firebase-Regeln)':/operation-not-allowed/i.test(c)?'Anonyme Anmeldung in Firebase ist aus':/unauthorized-domain/i.test(c)?'Seite in Firebase nicht freigegeben':/network|unavailable|offline|failed-precondition/i.test(c)?'Kein Internet / Server nicht erreichbar':/firebase is not defined/i.test(c)?'Firebase konnte nicht geladen werden':c;}
+function bad(step,e){console.log(step,e);$('st').innerHTML='Keine Verbindung';$('st').className='st err';
+  $('who').textContent='Fehler beim '+step;$('rest').textContent='';const h=document.querySelector('.hint');h.innerHTML='<b style="color:#ff8a8a">'+why(e)+'</b><br><small>Code: '+String((e&&(e.code||e.message))||e).slice(0,120)+'</small><br><button id="re" style="margin-top:10px;width:100%">Nochmal versuchen</button>';$('re').onclick=()=>location.reload();}
 (async()=>{draw();if(K.length<11||!SID){$('st').textContent='Link unvollständig – QR-Code neu scannen';$('st').className='st err';return;}
-  try{firebase.initializeApp(CFG);await firebase.auth().signInAnonymously();fs=firebase.firestore();base=`data/users/${K}/live/${SID}`;
-    const beat=()=>fs.doc(base).set({cam:Date.now()},{merge:true}).catch(()=>{});await beat();setInterval(beat,20000);
-    fs.doc(base).onSnapshot(s=>{const x=s.data()||{};$('who').textContent=x.who||'–';$('rest').textContent=x.rest??'–';});
-    fs.collection(base+'/d').onSnapshot(s=>{darts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));draw();});
+  let step='Laden';
+  try{if(!window.firebase)throw new Error('firebase is not defined');step='Start';if(!firebase.apps.length)firebase.initializeApp(CFG);
+    step='Anmelden';$('st').textContent='Anmelden …';await firebase.auth().signInAnonymously();fs=firebase.firestore();base=`data/users/${K}/live/${SID}`;
+    step='Verbinden';$('st').textContent='Verbinde …';const beat=()=>fs.doc(base).set({cam:Date.now()},{merge:true});await beat();setInterval(()=>beat().catch(()=>{}),20000);
+    fs.doc(base).onSnapshot(s=>{const x=s.data()||{};$('who').textContent=x.who||'–';$('rest').textContent=x.rest??'–';},e=>bad('Lesen',e));
+    fs.collection(base+'/d').onSnapshot(s=>{darts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));draw();},e=>bad('Lesen',e));
     ready=true;$('st').textContent='● Verbunden';$('st').className='st ok';draw();wake();}
-  catch(e){$('st').textContent='Keine Verbindung';$('st').className='st err';console.log(e);}})();
+  catch(e){bad(step,e);}})();
 </script></body></html>
