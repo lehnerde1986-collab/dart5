@@ -17,12 +17,21 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;background:linear-g
 button{min-height:54px;border-radius:16px;border:1.5px solid #3a3c46;background:#24252d;color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
 button:disabled{opacity:.4}
 .full{grid-column:1/-1;background:linear-gradient(#2a2c34,#2a2c34) padding-box,linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff) border-box;border:3px solid transparent;box-shadow:0 0 18px -4px #8c46ffaa}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:16px;background:#1c1d23;border:1px solid #2a2c33;margin-top:8px}
+.tabs button{min-height:40px;border:0;background:transparent;color:#9aa0aa;font:700 14px Inter}.tabs button.on{background:linear-gradient(#2a2c34,#2a2c34) padding-box,linear-gradient(100deg,#ec40a0,#8c46ff 50%,#2878ff) border-box;border:2px solid transparent;color:#fff}
+.cam{flex:1;display:flex;flex-direction:column;gap:8px;padding:8px 0;min-height:0}.cv{position:relative;flex:1;min-height:0;display:grid;place-items:center}
+#cv{max-width:100%;max-height:calc(100svh - 420px);border-radius:16px;background:#000;touch-action:none}
+.cst{position:absolute;left:8px;right:8px;bottom:8px;padding:8px 12px;border-radius:12px;background:rgba(12,13,16,.8);font:700 13px Inter;text-align:center}
+.cbt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cbt button{min-height:44px;font-size:14px}
 .hint{color:#9aa0aa;font-size:12.5px;text-align:center;margin:8px 0 0}
 .msg{position:fixed;left:50%;top:70px;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:#3a2a5e;color:#fff;font:600 14px Inter;opacity:0;transition:.3s;pointer-events:none}.msg.on{opacity:1}
 </style></head><body>
-<div class="hd"><b>DART 5 · 2. Handy <small style="font:600 10px Inter;color:#666">v202612102124</small></b><span class="st" id="st">Verbinde …</span></div>
+<div class="hd"><b>DART 5 · 2. Handy <small style="font:600 10px Inter;color:#666">v202612102130</small></b><span class="st" id="st">Verbinde …</span></div>
 <div class="who"><div><span>Am Oche</span><br><b id="who">–</b></div><div style="text-align:right"><span>Rest</span><br><em id="rest">–</em></div></div>
+<div class="tabs"><button id="tTap" class="on">Antippen</button><button id="tCam">Kamera</button></div>
 <div class="bd" id="bd"></div>
+<div class="cam" id="cam" style="display:none"><div class="cv"><canvas id="cv"></canvas><div class="cst" id="cst">Kamera startet …</div></div>
+  <div class="cbt"><button id="cal">Kalibrieren</button><button id="ref">Neu einlesen</button></div></div>
 <div class="ds" id="ds"></div>
 <div class="bt"><button id="miss">Daneben</button><button id="del">Letzten löschen</button></div>
 <p class="hint">Tippe genau dort auf die Scheibe, wo der Pfeil steckt. Die Haupt-App zeigt die Treffer an – dort wird bestätigt oder korrigiert.</p>
@@ -45,6 +54,62 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.
   if(Math.hypot(p.x,p.y)>1.05){add({miss:true});return;}add({x:+p.x.toFixed(4),y:+p.y.toFixed(4)});});
 $('miss').onclick=()=>add({miss:true});
 $('del').onclick=()=>{const d=darts[darts.length-1];if(d)fs.doc(base+'/d/'+d.id).delete().catch(()=>{});};
+
+/* ===== Stufe 2: Kamera-Erkennung (Bild vorher/nachher vergleichen, nur Treffer x/y werden übertragen) ===== */
+const CM={on:false,st:null,vid:null,W:320,H:240,ref:null,prev:null,cal:null,calPts:[],calMode:false,state:'idle',still:0,lastTip:null,busy:false};
+try{CM.cal=JSON.parse(localStorage.getItem('d5cal')||'null');}catch(e){}
+const CALN=['Oben: äußere Kante vom Doppel bei der 20','Rechts: äußere Kante vom Doppel bei der 6','Unten: äußere Kante vom Doppel bei der 3','Links: äußere Kante vom Doppel bei der 11'],CALB=[[0,1],[1,0],[0,-1],[-1,0]];
+function homog(src,dst){const A=[],b=[];for(let i=0;i<4;i++){const[x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);}
+  for(let c=0;c<8;c++){let m=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;[A[c],A[m]]=[A[m],A[c]];[b[c],b[m]]=[b[m],b[c]];for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c];}}
+  const h=b.map((x,i)=>x/A[i][i]);return [h[0],h[1],h[2],h[3],h[4],h[5],h[6],h[7],1];}
+const hApply=(H,x,y)=>{const w=H[6]*x+H[7]*y+H[8];return [(H[0]*x+H[1]*y+H[2])/w,(H[3]*x+H[4]*y+H[5])/w];};
+function hInv(H){const[a,b,c,d,e,f,g,h,i]=H,A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,D=-(b*i-c*h),E=a*i-c*g,F=-(a*h-b*g),G=b*f-c*e,Hh=-(a*f-c*d),I=a*e-b*d,det=a*A+b*B+c*C;return [A/det,D/det,G/det,B/det,E/det,Hh/det,C/det,F/det,I/det];}
+function cstat(t){$('cst').textContent=t;}
+async function camOn(){if(CM.on)return;try{CM.st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    const v=document.createElement('video');v.playsInline=true;v.muted=true;v.srcObject=CM.st;await v.play();CM.vid=v;CM.on=true;CM.H=Math.round(CM.W*v.videoHeight/v.videoWidth)||240;
+    CM.pc=document.createElement('canvas');CM.pc.width=CM.W;CM.pc.height=CM.H;CM.px=CM.pc.getContext('2d',{willReadFrequently:true});
+    const cv=$('cv');cv.width=v.videoWidth;cv.height=v.videoHeight;CM.ctx=cv.getContext('2d');CM.ref=null;cstat(CM.cal?'Bereit – warte auf Wurf':'Bitte zuerst kalibrieren');loop();}
+  catch(e){cstat('Kamera nicht verfügbar: '+(e.name||e.message||e));}}
+function camOff(){if(CM.st)CM.st.getTracks().forEach(t=>t.stop());CM.on=false;CM.st=null;}
+function gray(){CM.px.drawImage(CM.vid,0,0,CM.W,CM.H);const d=CM.px.getImageData(0,0,CM.W,CM.H).data,g=new Uint8Array(CM.W*CM.H);for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;return g;}
+function diffCount(a,b,T){let n=0;for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>T)n++;return n;}
+function findTip(cur,ref){const W=CM.W,H=CM.H,T=32,N=W*H,m=new Uint8Array(N);let cnt=0;for(let i=0;i<N;i++)if(Math.abs(cur[i]-ref[i])>T){m[i]=1;cnt++;}
+  if(cnt<18)return{kind:'none'};if(cnt>N*.18)return{kind:'big'};
+  const seen=new Uint8Array(N);let best=null;const q=new Int32Array(N);
+  const comps=[];for(let s=0;s<N;s++){if(!m[s]||seen[s])continue;let h=0,t=0;q[t++]=s;seen[s]=1;const pts=[];while(h<t){const p=q[h++];pts.push(p);const x=p%W,y=(p/W)|0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=ny*W+nx;if(m[n]&&!seen[n]){seen[n]=1;q[t++]=n;}}}
+    comps.push(pts);if(!best||pts.length>best.length)best=pts;}
+  if(!best||best.length<10)return{kind:'none'};
+  /* Teile desselben Pfeils zusammenfassen (Schaft kann vor hellen Feldern abreißen) */
+  {let cx=0,cy=0;best.forEach(p=>{cx+=p%W;cy+=(p/W)|0;});cx/=best.length;cy/=best.length;const R=Math.max(25,W*.18);const all=[];
+   comps.forEach(c=>{if(c.length<3)return;let ax=0,ay=0;c.forEach(p=>{ax+=p%W;ay+=(p/W)|0;});ax/=c.length;ay/=c.length;if(Math.hypot(ax-cx,ay-cy)<=R)all.push(...c);});best=all;}
+  let mx=0,my=0;best.forEach(p=>{mx+=p%W;my+=(p/W)|0;});mx/=best.length;my/=best.length;let sxx=0,syy=0,sxy=0;best.forEach(p=>{const x=p%W-mx,y=((p/W)|0)-my;sxx+=x*x;syy+=y*y;sxy+=x*y;});
+  const ang=.5*Math.atan2(2*sxy,sxx-syy),ux=Math.cos(ang),uy=Math.sin(ang);const pr=best.map(p=>{const x=p%W-mx,y=((p/W)|0)-my;return[x*ux+y*uy,-x*uy+y*ux,p];});
+  let tmin=Infinity,tmax=-Infinity;pr.forEach(a=>{if(a[0]<tmin)tmin=a[0];if(a[0]>tmax)tmax=a[0];});const L=tmax-tmin||1;
+  const spread=(lo,hi)=>{const s=pr.filter(a=>a[0]>=lo&&a[0]<=hi).map(a=>a[1]);if(s.length<2)return 0;const mn=Math.min(...s),mxx=Math.max(...s);return mxx-mn;};
+  const atMin=spread(tmin,tmin+L*.2)<=spread(tmax-L*.2,tmax);pr.sort((a,b)=>a[0]-b[0]);const ext=atMin?pr.slice(0,4):pr.slice(-4);
+  let tx=0,ty=0;ext.forEach(a=>{tx+=a[2]%W;ty+=(a[2]/W)|0;});tx/=ext.length;ty/=ext.length;return{kind:'dart',x:tx/W,y:ty/H,n:best.length};}
+function draw2(){const cv=$('cv'),c=CM.ctx;if(!c)return;c.drawImage(CM.vid,0,0,cv.width,cv.height);const W=cv.width,H=cv.height;
+  if(CM.cal){const Hi=hInv(CM.cal.H);c.lineWidth=Math.max(2,W/400);[1,.953,.629,.582,.0935,.0374].forEach((r,k)=>{c.strokeStyle=k<2?'rgba(236,64,160,.9)':k<4?'rgba(140,70,255,.9)':'rgba(255,255,255,.9)';c.beginPath();for(let a=0;a<=64;a++){const[x,y]=hApply(Hi,Math.sin(a/64*2*Math.PI)*r,Math.cos(a/64*2*Math.PI)*r);a?c.lineTo(x*W,y*H):c.moveTo(x*W,y*H);}c.stroke();});}
+  if(CM.calMode)CM.calPts.forEach(([x,y])=>{c.fillStyle='#ffd34d';c.beginPath();c.arc(x*W,y*H,W/80,0,7);c.fill();});
+  if(CM.lastTip){c.strokeStyle='#ffd34d';c.lineWidth=W/200;c.beginPath();c.arc(CM.lastTip[0]*W,CM.lastTip[1]*H,W/45,0,7);c.stroke();}}
+async function loop(){if(!CM.on)return;try{draw2();if(CM.cal&&!CM.calMode&&ready){const g=gray();
+    if(!CM.ref){CM.ref=g;CM.prev=g;}else{const mv=diffCount(g,CM.prev,28)/g.length;CM.prev=g;
+      if(mv>.004){CM.state='move';CM.still=0;cstat('Bewegung …');}
+      else if(CM.state==='move'&&++CM.still>=4){CM.state='idle';const r=findTip(g,CM.ref);
+        if(r.kind==='dart'){if(darts.length<3){const[bx,by]=hApply(CM.cal.H,r.x,r.y);CM.lastTip=[r.x,r.y];const h=LB.hit(bx,by);cstat('Erkannt: '+h.seg+' – bitte in der Haupt-App prüfen');await add(Math.hypot(bx,by)>1.05?{miss:true,cam:true}:{x:+bx.toFixed(4),y:+by.toFixed(4),cam:true});}else cstat('Schon 3 Darts – erst bestätigen');CM.ref=g;}
+        else if(r.kind==='big'){CM.ref=g;CM.lastTip=null;cstat('Bild neu eingelesen – bereit');}
+        else cstat('Bereit – warte auf Wurf');}}}}catch(e){console.log(e);}
+  setTimeout(loop,180);}
+$('cv').addEventListener('pointerdown',e=>{if(!CM.calMode)return;const r=e.target.getBoundingClientRect();CM.calPts.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);
+  if(CM.calPts.length<4){cstat((CM.calPts.length+1)+'/4 · '+CALN[CM.calPts.length]);return;}
+  CM.cal={H:homog(CM.calPts,CALB),pts:CM.calPts};try{localStorage.setItem('d5cal',JSON.stringify(CM.cal));}catch(x){}CM.calMode=false;CM.ref=null;cstat('Kalibriert – bereit');});
+$('cal').onclick=()=>{CM.calMode=true;CM.calPts=[];cstat('1/4 · '+CALN[0]);};
+$('ref').onclick=()=>{CM.ref=null;CM.lastTip=null;cstat('Bild neu eingelesen – bereit');};
+function mode(m){$('tTap').classList.toggle('on',m==='tap');$('tCam').classList.toggle('on',m==='cam');$('bd').style.display=m==='cam'?'none':'';$('cam').style.display=m==='cam'?'flex':'none';
+  document.querySelector('.hint').textContent=m==='cam'?'Handy fest so hinstellen, dass die ganze Scheibe zu sehen ist. Einmal kalibrieren, dann erkennt die Kamera jeden neuen Pfeil. Knappe Treffer bitte in der Haupt-App prüfen.':'Tippe genau dort auf die Scheibe, wo der Pfeil steckt. Die Haupt-App zeigt die Treffer an – dort wird bestätigt oder korrigiert.';
+  try{localStorage.setItem('d5cm',m);}catch(e){}if(m==='cam')camOn();else camOff();}
+$('tTap').onclick=()=>mode('tap');$('tCam').onclick=()=>mode('cam');
 async function wake(){try{if('wakeLock' in navigator){const w=await navigator.wakeLock.request('screen');document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake();},{once:true});}}catch(e){}}
 function why(e){const c=String((e&&(e.code||e.message))||e||'');
   return /permission/i.test(c)?'Keine Berechtigung (Firebase-Regeln)':/operation-not-allowed/i.test(c)?'Anonyme Anmeldung in Firebase ist aus':/unauthorized-domain/i.test(c)?'Seite in Firebase nicht freigegeben':/network|unavailable|offline|failed-precondition/i.test(c)?'Kein Internet / Server nicht erreichbar':/firebase is not defined/i.test(c)?'Firebase konnte nicht geladen werden':c;}
@@ -56,7 +121,7 @@ function bad(step,e){console.log(step,e);$('st').innerHTML='Keine Verbindung';$(
     step='Anmelden';$('st').textContent='Anmelden …';await firebase.auth().signInAnonymously();fs=firebase.firestore();base=`data/users/${K}/live_${SID}`;
     step='Verbinden';$('st').textContent='Verbinde …';const beat=()=>fs.doc(base).set({cam:Date.now()},{merge:true});await beat();setInterval(()=>beat().catch(()=>{}),20000);
     fs.doc(base).onSnapshot(s=>{const x=s.data()||{};$('who').textContent=x.who||'–';$('rest').textContent=x.rest??'–';},e=>bad('Lesen',e));
-    fs.collection(base+'/d').onSnapshot(s=>{darts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));draw();},e=>bad('Lesen',e));
-    ready=true;$('st').textContent='● Verbunden';$('st').className='st ok';draw();wake();}
+    fs.collection(base+'/d').onSnapshot(s=>{const was=darts.length;darts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));if(was&&!darts.length){CM.lastTip=null;}draw();},e=>bad('Lesen',e));
+    ready=true;$('st').textContent='● Verbunden';$('st').className='st ok';draw();wake();try{if(localStorage.getItem('d5cm')==='cam')mode('cam');}catch(e){}}
   catch(e){bad(step,e);}})();
 </script></body></html>
