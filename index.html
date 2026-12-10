@@ -849,6 +849,26 @@ body.kbd .gwrap .disp::after{content:"Antippen für Zahlenfeld";position:absolut
 .omn{display:grid;min-width:0;padding:6px 0}.omn small{font:700 11px Barlow,sans-serif;letter-spacing:.16em;color:#a9aeb8}.omn b{font:800 22px/1.05 'Barlow Condensed',Barlow,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .omm{text-align:right;display:grid}.omm b{font:800 19px Barlow,sans-serif;color:#c9b2ff;white-space:nowrap}.omm small{color:var(--mute);font-size:11.5px;white-space:nowrap}
 @media (max-width:560px){.omr{--w:100%!important;grid-template-columns:1fr;gap:2px}.omf{width:100%}.omm{margin:0 0 4px 64px;text-align:left;display:flex;gap:10px;align-items:baseline}}
+
+/* Live-Scheibe (2. Handy) */
+.lva{display:grid;gap:10px}
+.lvtop{display:flex;justify-content:space-between;gap:10px;font:600 13px Inter,sans-serif;color:var(--mute)}.lvh{text-align:right}
+.lvok{color:#6ee7a8;font-weight:700}.lvwt{color:#c9b2ff;font-weight:700}
+.lvsvg{width:100%;max-width:min(100%,48vh);margin:0 auto;display:block;touch-action:none;cursor:crosshair;filter:drop-shadow(0 12px 30px rgba(0,0,0,.6))}
+.lbd{animation:lbin .45s cubic-bezier(.2,.9,.3,1.4) both}.lbd .lbr{animation:lbpulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes lbin{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}@keyframes lbpulse{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
+.lbd{transform-box:fill-box;transform-origin:center}
+.lvcs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lvc{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:#22232b;border:1.5px solid #34363f;color:#fff;cursor:pointer;min-height:76px}
+.lvc small{font:600 11px Inter,sans-serif;color:var(--mute)}.lvc b{font:800 26px/1.05 Barlow,sans-serif}.lvc span{font:600 13px Barlow,sans-serif;color:#c9b2ff;min-height:1em}
+.lvc.em b{color:#4a4c57}.lvc.sel{border-color:#ffd34d;box-shadow:0 0 0 2px #ffd34d55}
+.lvsum{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-radius:14px;background:#1c1d23;font:600 15px Inter,sans-serif;color:var(--mute)}.lvsum b{font:800 24px Barlow,sans-serif;color:#fff;margin-left:6px}
+.lvb{font-style:normal;font:800 18px Barlow,sans-serif;color:#ff8a8a}.lvco{font-style:normal;font:800 18px Barlow,sans-serif;color:#6ee7a8}
+.lvbt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lvbt .ghost{min-height:48px;margin:0}
+.lvnote{color:#ffd34d}
+.lvqr{width:min(70vw,280px);margin:14px auto 8px;background:#fff;border-radius:16px;padding:10px}.lvqr svg{width:100%;height:auto;display:block}
+.lvsts{text-align:center;font:600 15px Inter,sans-serif;margin:6px 0}.lvlink{word-break:break-all;text-align:center;font-size:11.5px}
+.lvib.on{color:#6ee7a8}
 </style></head><body>
 <main id="app"></main>
 <nav class="tabs" id="tabs" aria-label="Navigation"></nav>
@@ -863,6 +883,7 @@ body.kbd .gwrap .disp::after{content:"Antippen für Zahlenfeld";position:absolut
   const gen=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='D5-';for(let i=0;i<8;i++){if(i===4)s+='-';s+=a[Math.floor(Math.random()*a.length)];}return s;};
   try{const q=new URLSearchParams(location.search).get('sync');if(q&&q.length>=8)localStorage.setItem(K,norm(q));}catch(e){}
   let code=norm(localStorage.getItem(K));if(!code){code=gen();}localStorage.setItem(K,code);
+  window.D5LIVE={fs:()=>init(),code:()=>code};
   window.D5SA={code:()=>code,setCode:c=>{localStorage.setItem(K,norm(c));location.reload();}};
   let ready=null;const init=()=>ready||(ready=(async()=>{if(!window.firebase)throw new Error('offline');firebase.initializeApp(cfg);await firebase.auth().signInAnonymously();const fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true});}catch(e){}return fs;})());
   const rd=s=>{try{return JSON.parse(s.data().j||'null');}catch(e){return null;}};
@@ -2193,11 +2214,11 @@ function plBoard(g,t,T){const n=N(g),ps=[0,1].slice(0,n);
   const rl=g.tl&&g.tl.includes(' · ')?g.tl.split(' · ').slice(1).join(' · '):'';
   return `<div class="board plb n${n}" data-g="${esc(g.id)}">${rows}<div class="plft"><span class="plbg">${BUG()}</span><span class="plmid"><b>FIRST TO ${g.sets?g.sets+' SETS':g.ft+' LEGS'}</b><span class="plrl">${esc(rl.toUpperCase())}</span></span><span></span></div></div>`;}
 function vGame(){const g=S.cur,n=N(g),t=turn(g),pv=g.mode==='pvp',me=pv?t:0,r=rem(g,me),mine=(pv||t===0)&&!botT&&!modal&&!seqOn,dis=mine?'':'disabled',spid=me===1?g.pid2:g.pid;
-  return `<div class="gbar"><button class="ib" data-a="exit" aria-label="Spiel verlassen">${ic('x')}</button><div class="gt"></div><span class="tvbug">${BUG()}</span><button class="ib" data-a="undo" aria-label="Letzte Aufnahme zurücknehmen">${ic('undo')}</button></div>
+  return `<div class="gbar"><button class="ib" data-a="exit" aria-label="Spiel verlassen">${ic('x')}</button><div class="gt"></div><span class="tvbug">${BUG()}</span>${window.D5LIVE?`<button class="ib lvib ${LV.conn?'on':''}" data-a="lvqr" aria-label="2. Handy koppeln"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button>`:''}<button class="ib" data-a="undo" aria-label="Letzte Aufnahme zurücknehmen">${ic('undo')}</button></div>
   <div class="gwrap"><div class="lcol ${thStyle(gameTN(g))?'th':''}" style="${thStyle(gameTN(g))}">${(()=>{const TQ=g.tid?getT(g.tid):null;return TQ&&(TQ.qs||TQ.ck==='pc')?dcBoard(g,t,TQ):TQ&&themeKey(TQ.name)==='UK'?ukBoard(g,t,TQ):TQ&&/World Masters/.test(TQ.name||'')?wmsBoard(g,t,TQ):TQ&&TQ.type==='pl'?plBoard(g,t,TQ):skyBoard(g,t,TQ||{name:N(g)===1?'Training':g.mode==='pvp'?'Freies Spiel · PvP':'Freies Spiel'});})()}<div class="live">${g.tid&&n===2?msCard(g):msTable(g,n===2?sc(g,0)+'-'+sc(g,1):'Live')}</div></div>
-  <div class="ctl ${mine?'':'wait'}">${canFinish(r,g.dout)?routeHtml(r,g.dout):''}<div class="sugs">${suggestions(g,r,spid).map(x=>`<button class="sug ${x.co?'co':''}" data-a="sug" data-v="${x.s}" ${dis}>${x.co?'<small>Check</small>':''}${x.s}</button>`).join('')}</div>
+  <div class="ctl ${mine?'':'wait'}">${canFinish(r,g.dout)?routeHtml(r,g.dout):''}${LV.board&&mine?lvArea(g,r):`<div class="sugs">${suggestions(g,r,spid).map(x=>`<button class="sug ${x.co?'co':''}" data-a="sug" data-v="${x.s}" ${dis}>${x.co?'<small>Check</small>':''}${x.s}</button>`).join('')}</div>
   <div class="disp ${errMsg?'err':''}"><span class="dl">${errMsg?esc(errMsg):(mine?(entry?restPrev(g,r,+entry):(pv?esc(me===1?pname2(g):pname(g))+' · Punkte der Aufnahme':'Punkte der Aufnahme · Rest '+r)):seqOn?'…':esc(botName(g))+' wirft …')}</span>${mine&&r<=(g.dout?181:180)?'<button class="bust" data-a="bust">Bust</button>':''}<b>${entry||'0'}</b></div>
-  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button class="k" data-a="key" data-v="${k}" ${dis}>${k}</button>`).join('')}<button class="k fn" data-a="back" aria-label="Löschen" ${dis}>${ic('back')}</button><button class="k" data-a="key" data-v="0" ${dis}>0</button><button class="k ok" data-a="ok" ${dis}>OK</button></div></div></div>`;}
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button class="k" data-a="key" data-v="${k}" ${dis}>${k}</button>`).join('')}<button class="k fn" data-a="back" aria-label="Löschen" ${dis}>${ic('back')}</button><button class="k" data-a="key" data-v="0" ${dis}>0</button><button class="k ok" data-a="ok" ${dis}>OK</button></div>`}</div></div>`;}
 /* Daten sichern / umziehen (Export überall, Import + Sync-Code nur in der eigenständigen App) */
 function dataCard(){const sa=window.D5SA;return `<section class="card sec dcard"><h2>Daten &amp; Sync</h2>
   ${sa?`<p class="hint">Sync-Code dieses Geräts:</p><div class="sccode">${esc(sa.code())}</div><p class="hint">Gib denselben Code auf deinem anderen Gerät ein, dann bleiben Spieler, Statistiken, Turniere und Karriere auf beiden Geräten gleich.</p><div class="row"><button class="ghost" data-a="d5code">Anderen Sync-Code eingeben</button></div><p class="hint" style="margin-top:12px">Status:</p><div id="sst">${syHTML()}</div><div class="row"><button class="ghost" data-a="sycheck">Speichern jetzt testen</button></div>${SY.chk?`<p class="hint">${esc(SY.chk)}</p>`:''}`:''}
@@ -2267,6 +2288,70 @@ function drawChart(){if(ro){ro.disconnect();ro=null;}const s=$('#chart');if(!s)r
     o+=`<g><rect x="${W-R+8}" y="${ym-13}" width="${R-10}" height="26" rx="9" fill="#3a2a5e" stroke="#c9b2ff" stroke-width="1.5"/><text x="${W-R+8+(R-10)/2}" y="${ym+5}" fill="#fff" font-size="13.5" font-weight="800" text-anchor="middle">Ø ${f2(mean)}</text></g>`;
     s.innerHTML=o;};
   ro=new ResizeObserver(draw);ro.observe(s);draw();}
+/* LIVE-BOARD-START */
+/* Dartscheibe: Zeichnen (SVG) und Treffer bestimmen. Koordinaten: Mitte 0/0, x nach rechts, y nach oben, 1 = Außenkante Doppelring (170 mm) */
+const LB=(()=>{const ORD=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],R={bi:6.35/170,bo:15.9/170,ti:99/170,to:107/170,di:162/170,dd:1};
+  function hit(x,y){const r=Math.hypot(x,y);if(r>R.dd)return{seg:'Daneben',v:0,m:0,n:0};if(r<=R.bi)return{seg:'Bull',v:50,m:2,n:25};if(r<=R.bo)return{seg:'25',v:25,m:1,n:25};
+    const a=((Math.atan2(x,y)*180/Math.PI)+369)%360,n=ORD[Math.floor(a/18)],m=r>=R.di?2:(r>=R.ti&&r<=R.to)?3:1;return{seg:(m===3?'T':m===2?'D':'')+n,v:n*m,m,n};}
+  const pt=(r,a)=>{const t=a*Math.PI/180;return [(Math.sin(t)*r).toFixed(4),(-Math.cos(t)*r).toFixed(4)];};
+  const sec=(r1,r2,a1,a2,f)=>{const[p1x,p1y]=pt(r2,a1),[p2x,p2y]=pt(r2,a2),[p3x,p3y]=pt(r1,a2),[p4x,p4y]=pt(r1,a1);return `<path d="M${p1x} ${p1y}A${r2} ${r2} 0 0 1 ${p2x} ${p2y}L${p3x} ${p3y}A${r1} ${r1} 0 0 0 ${p4x} ${p4y}Z" fill="${f}"/>`;};
+  function svg(o={}){let s='';const dk='#1b1b1e',lt='#efe3c4',rd='#d33a3a',gr='#1f8a4c';
+    s+=`<circle r="1.28" fill="#111"/>`;
+    ORD.forEach((n,i)=>{const a1=i*18-9,a2=i*18+9,ev=i%2===0;s+=sec(R.di,R.dd,a1,a2,ev?rd:gr)+sec(R.to,R.di,a1,a2,ev?dk:lt)+sec(R.ti,R.to,a1,a2,ev?rd:gr)+sec(R.bo,R.ti,a1,a2,ev?dk:lt);
+      const[tx,ty]=pt(1.14,i*18);s+=`<text x="${tx}" y="${ty}" font-size=".13" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="central" font-family="Barlow,Inter,sans-serif">${n}</text>`;});
+    s+=`<circle r="${R.bo}" fill="${gr}"/><circle r="${R.bi}" fill="${rd}"/>`;
+    s+=[R.dd,R.di,R.to,R.ti,R.bo,R.bi].map(r=>`<circle r="${r}" fill="none" stroke="#9a9aa3" stroke-width=".006"/>`).join('');
+    s+=ORD.map((_,i)=>{const[a,b]=pt(R.bo,i*18-9),[c,d]=pt(R.dd,i*18-9);return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#9a9aa3" stroke-width=".006"/>`;}).join('');
+    (o.darts||[]).forEach((d,i)=>{if(d.m===0&&d.x==null)return;const x=(d.x||0).toFixed(4),y=(-(d.y||0)).toFixed(4),sel=o.sel===i;
+      s+=`<g class="lbd${sel?' sel':''}" style="--i:${i}"><circle cx="${x}" cy="${y}" r=".07" fill="none" stroke="${sel?'#ffd34d':'#fff'}" stroke-width=".018" class="lbr"/><circle cx="${x}" cy="${y}" r=".045" fill="${sel?'#ffd34d':'#b48cff'}" stroke="#fff" stroke-width=".012"/><text x="${x}" y="${(+y-.1).toFixed(4)}" font-size=".1" font-weight="800" fill="#fff" text-anchor="middle" font-family="Barlow,Inter,sans-serif" stroke="#000" stroke-width=".02" paint-order="stroke">${i+1}</text></g>`;});
+    return `<svg ${o.id?`id="${o.id}"`:''} class="${o.cls||''}" viewBox="-1.3 -1.3 2.6 2.6" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;}
+  function toBoard(el,cx,cy){const m=el.getScreenCTM();if(!m)return null;const p=new DOMPoint(cx,cy).matrixTransform(m.inverse());return{x:p.x,y:-p.y};}
+  return {hit,svg,toBoard,ORD,R};})();
+/* LIVE-BOARD-END */
+/* ===== 2. Handy als Eingabe (Stufe 1: Treffer werden auf dem 2. Handy angetippt) + Scheibe zum Bestätigen/Korrigieren ===== */
+const LV={board:false,conn:false,camTs:0,darts:[],sel:-1,s:null,un:[],fs:null,base:'',gone:new Set(),lastWho:'',note:''};
+function lvSid(){try{let s=localStorage.getItem('d5lives');if(!s){s=Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem('d5lives',s);}return s;}catch(e){return 'S1';}}
+const lvUrl=()=>{const u=new URL('kamera.html',location.href);u.search='';u.searchParams.set('k',window.D5LIVE.code());u.searchParams.set('s',LV.s||lvSid());return u.toString();};
+async function lvStart(){if(!window.D5LIVE||LV.fs)return;try{LV.s=lvSid();const fs=await window.D5LIVE.fs();LV.fs=fs;LV.base=`data/users/${window.D5LIVE.code()}/live/${LV.s}`;
+    LV.un.push(fs.doc(LV.base).onSnapshot(d=>{const x=d.exists?d.data():{};LV.camTs=x.cam||0;const was=LV.conn;LV.conn=Date.now()-LV.camTs<75000;if(LV.conn&&!was){LV.board=true;}lvPaint();}));
+    LV.un.push(fs.collection(LV.base+'/d').onSnapshot(q=>{const g=S.cur,mine=g&&!botT&&(g.mode==='pvp'||turn(g)===0);const ids=new Set(q.docs.map(d=>d.id));
+      if(!mine&&q.docs.length){q.docs.forEach(d=>d.ref.delete().catch(()=>{}));LV.note='Der Bot ist dran – Wurf vom 2. Handy wurde ignoriert';lvPaint();return;}
+      LV.darts=LV.darts.filter(d=>!d.id||ids.has(d.id)||d.ed);
+      q.docs.slice().sort((a,b)=>(a.data().ts||0)-(b.data().ts||0)).forEach(d=>{if(LV.gone.has(d.id)||LV.darts.some(x=>x.id===d.id)||LV.darts.length>=3)return;const v=d.data();LV.darts.push({id:d.id,x:v.x,y:v.y,...LB.hit(v.x??9,v.y??9)});if(v.miss){LV.darts[LV.darts.length-1]={id:d.id,x:null,y:null,seg:'Daneben',v:0,m:0,n:0};}});
+      if(LV.darts.length)LV.board=true;LV.note='';lvPaint();}));
+    setInterval(()=>{const c=Date.now()-LV.camTs<75000;if(c!==LV.conn){LV.conn=c;lvPaint();}},10000);lvWho(true);}
+  catch(e){console.log('live',e);LV.fs=null;}}
+function lvPaint(){if(V==='game'&&!modal&&!seqOn)render();else if(modal&&document.getElementById('lvst'))document.getElementById('lvst').innerHTML=lvStat();}
+function lvWho(force){if(!LV.fs||!S.cur)return;const g=S.cur,p=turn(g),who=g.mode!=='pvp'&&p!==0?botName(g)+' (Bot)':pn(g,p),rest=rem(g,p),k=who+'|'+rest;if(!force&&k===LV.lastWho)return;LV.lastWho=k;
+  LV.fs.doc(LV.base).set({who,rest,game:g.id||'',ts:Date.now()},{merge:true}).catch(()=>{});}
+const lvStat=()=>LV.conn?'<span class="lvok">● 2. Handy verbunden</span>':'<span class="lvwt">● Wartet auf das 2. Handy …</span>';
+async function lvQR(){let el=document.getElementById('lvqr');if(!el)return;const url=lvUrl();
+  if(!window.qrcode){await new Promise(r=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=r;s.onerror=r;document.head.appendChild(s);});el=document.getElementById('lvqr');if(!el)return;}
+  if(window.qrcode){const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});}else el.innerHTML='<p class="hint">QR-Code konnte nicht geladen werden. Öffne den Link unten auf dem 2. Handy.</p>';}
+function lvModal(){lvStart();modal=`<h3>2. Handy als Eingabe</h3><p class="hint">Scanne den Code mit der Kamera-App des zweiten Handys. Es öffnet die Eingabe-Seite, dort tippst du die Treffer auf der Scheibe an. Hier erscheinen sie als Punkte – du bestätigst oder korrigierst.</p>
+  <div id="lvqr" class="lvqr"><p class="hint">QR-Code wird erstellt …</p></div><div id="lvst" class="lvsts">${lvStat()}</div><p class="hint lvlink">${esc(lvUrl())}</p>
+  <div class="row"><button class="go" data-a="lvon">Scheibe anzeigen</button><button class="ghost" data-a="mclose">Schließen</button></div>`;render();setTimeout(lvQR,30);}
+function lvPos(d){return d.x==null?'':'';}
+function lvArea(g,r){if(LV.gid!==g.id){LV.gid=g.id;LV.darts=[];LV.sel=-1;}const sum=LV.darts.reduce((a,d)=>a+d.v,0),ev=lvEval(g,r);
+  const cards=[0,1,2].map(i=>{const d=LV.darts[i];return `<button class="lvc ${d?'':'em'} ${LV.sel===i?'sel':''}" data-a="lvsel" data-v="${i}"><small>${i+1}. Dart</small><b>${d?esc(d.seg):'–'}</b><span>${d?d.v:''}</span></button>`;}).join('');
+  return `<div class="lva"><div class="lvtop"><span>${LV.conn?'<span class="lvok">● 2. Handy</span>':'<span class="lvwt">● Scheibe antippen</span>'}</span><span class="lvh">${LV.sel>=0?'Neue Stelle für Dart '+(LV.sel+1)+' antippen':LV.darts.length<3?'Treffer antippen oder vom 2. Handy':'Prüfen und bestätigen'}</span></div>
+    ${LB.svg({id:'lvsvg',cls:'lvsvg',darts:LV.darts,sel:LV.sel})}
+    <div class="lvcs">${cards}</div>
+    <div class="lvsum"><span>Summe <b>${sum}</b></span><span>${ev.b?'<em class="lvb">BUST</em>':ev.c?'<em class="lvco">CHECKOUT</em>':'Rest <b>'+(r-sum)+'</b>'}</span></div>
+    ${LV.note?`<p class="hint lvnote">${esc(LV.note)}</p>`:''}
+    <div class="lvbt"><button class="ghost" data-a="lvmiss" ${LV.darts.length>=3&&LV.sel<0?'disabled':''}>Daneben</button><button class="ghost" data-a="lvdel" ${LV.darts.length?'':'disabled'}>${LV.sel>=0?'Dart löschen':'Letzten löschen'}</button><button class="ghost" data-a="lvpad">Zahlenfeld</button></div>
+    <button class="go gbtn" data-a="lvok" ${LV.darts.length?'':'disabled'}>Bestätigen <kbd>Enter ↵</kbd></button></div>`;}
+function lvEval(g,r){let rest=r,b=false,c=false,d=0,s=0;for(let i=0;i<LV.darts.length;i++){const x=LV.darts[i];rest-=x.v;s+=x.v;if(rest<0||(g.dout&&rest===1)||(rest===0&&g.dout&&x.m!==2)){b=true;d=i+1;break;}if(rest===0){c=true;d=i+1;break;}}
+  return {b,c,d:c?d:3,s:b?0:s,used:b||c?d:LV.darts.length};}
+function lvTap(e){const el=document.getElementById('lvsvg');if(!el)return;const p=LB.toBoard(el,e.clientX,e.clientY);if(!p)return;const h=LB.hit(p.x,p.y),d={x:p.x,y:p.y,...h,ed:true};
+  if(LV.sel>=0&&LV.darts[LV.sel]){const old=LV.darts[LV.sel];LV.darts[LV.sel]={...d,id:old.id};LV.sel=-1;}else if(LV.darts.length<3)LV.darts.push(d);render();}
+function lvClear(){const ids=LV.darts.filter(d=>d.id).map(d=>d.id);ids.forEach(id=>LV.gone.add(id));LV.darts=[];LV.sel=-1;LV.note='';
+  if(LV.fs){LV.fs.collection(LV.base+'/d').get().then(q=>q.docs.forEach(d=>d.ref.delete().catch(()=>{}))).catch(()=>{});LV.fs.doc(LV.base).set({reset:Date.now()},{merge:true}).catch(()=>{});}}
+function lvConfirm(){const g=S.cur;if(!g||botT||modal||!LV.darts.length)return;const p=turn(g);if(p!==0&&g.mode!=='pvp')return;const r=rem(g,p),ev=lvEval(g,r);
+  if(!ev.b&&!ev.c&&LV.darts.length<3)return err('Erst 3 Darts eintragen (fehlende als „Daneben“)');
+  lvClear();finalize({p,s:ev.b?0:ev.s,r,b:ev.b,c:ev.c,d:ev.d});}
+document.addEventListener('pointerdown',e=>{if(V!=='game'||!LV.board)return;const el=e.target.closest&&e.target.closest('#lvsvg');if(!el)return;e.preventDefault();lvTap(e);});
+if(window.D5LIVE){try{if(localStorage.getItem('d5lives'))setTimeout(lvStart,1500);}catch(e){}}
 /* Spielansicht: Karten bleiben bestehen, damit Größenwechsel und Zählanimation laufen */
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function countTo(el,from,to){if(RM.matches||from===to||!Number.isFinite(from))return;const t0=performance.now(),dur=550;el.textContent=from;
@@ -2283,7 +2368,7 @@ function render(){document.body.classList.toggle('ingame',V==='game'&&!!S.cur);i
   $('#tabs').innerHTML=[['play','Spielen','play'],['career','Karriere','star'],['tours','Turniere','cup'],['players','Spieler','user'],['stats','Statistik','chart']].map(([v,l,i])=>`<button class="${V===v?'on':''}" data-a="nav" data-v="${v}">${ic(i)}${l}</button>`).join('');
   $('#modal').innerHTML=modal?`<div class="ov"><div class="dlg" role="dialog" aria-modal="true">${modal}</div></div>`:'';
   if(V==='stats')drawChart();else if(ro){ro.disconnect();ro=null;}
-  if(V==='game')fitBoard();}
+  if(V==='game')fitBoard();if(LV.fs&&V==='game')lvWho();}
 /* Scoreboard-Texte immer vollständig: zu lange Namen werden verkleinert, Unterlängen (g, p, y) nie abgeschnitten – für alle Scoreboards */
 function fitBoard(){const root=document.querySelector('.gwrap .lcol>*:first-child');if(!root)return;
   root.querySelectorAll('*').forEach(el=>{if(el.childElementCount||!el.textContent.trim())return;const cs=getComputedStyle(el);
@@ -2371,7 +2456,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'plopen':{const C=S.career;if(!C||!C.plg||!C.plg.T)break;cEv=false;cPL=true;tView=C.plg.T.id;tSel=null;bFrom=null;render();window.scrollTo(0,0);}break;
   case'plsimc':{const C=S.career;if(!C||!C.plg||!C.plg.T)break;const T=C.plg.T;if(S.cur&&S.cur.tid===T.id){modal=`<h3>Laufendes Spiel</h3><p>Du hast in diesem Spieltag ein Spiel angefangen. Beende oder verwirf es zuerst.</p><button class="go" data-a="mclose">OK</button>`;render();break;}if(plIsDue(C,T))plSim(T,false);plCheck(C);syncCareer();render();}break;
   case'plsim':case'plsimall':{const T=getT(tView);if(!T)break;if(S.cur&&S.cur.tid===T.id){modal=`<h3>Laufendes Spiel</h3><p>Du hast in diesem Spieltag ein Spiel angefangen. Beende oder verwirf es zuerst.</p><button class="go" data-a="mclose">OK</button>`;render();break;}if(T.cpl&&S.career&&!plIsDue(S.career,T))break;plSim(T,a==='plsimall'&&!T.cpl);if(T.cpl&&S.career)plCheck(S.career);tSel=null;render();}break;
-  case'oomup':oomFetch(true);break;case'ptab':pTab=v||null;if(v!=='new')editId=null;render();window.scrollTo(0,0);break;case'sycheck':syCheck();break;case'sago':if(!anim){modal=null;render();maybeBot();}break;case'dexp':dataExport();break;
+  case'oomup':oomFetch(true);break;case'ptab':pTab=v||null;if(v!=='new')editId=null;render();window.scrollTo(0,0);break;case'lvqr':lvModal();break;case'lvon':LV.board=true;modal=null;render();break;case'lvpad':LV.board=false;LV.sel=-1;render();break;
+  case'lvsel':{const i=+v;LV.sel=LV.sel===i||!LV.darts[i]?-1:i;render();}break;
+  case'lvmiss':{const d={x:null,y:null,seg:'Daneben',v:0,m:0,n:0,ed:true};if(LV.sel>=0&&LV.darts[LV.sel]){d.id=LV.darts[LV.sel].id;LV.darts[LV.sel]=d;LV.sel=-1;}else if(LV.darts.length<3)LV.darts.push(d);render();}break;
+  case'lvdel':{const i=LV.sel>=0?LV.sel:LV.darts.length-1;const d=LV.darts[i];if(d){if(d.id){LV.gone.add(d.id);if(LV.fs)LV.fs.doc(LV.base+'/d/'+d.id).delete().catch(()=>{});}LV.darts.splice(i,1);}LV.sel=-1;render();}break;
+  case'lvok':lvConfirm();break;case'sycheck':syCheck();break;case'sago':if(!anim){modal=null;render();maybeBot();}break;case'dexp':dataExport();break;
   case'dexpcp':{const tx=window.__exp||'';(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>{modal=`<h3>Kopiert</h3><p>Die Daten sind in der Zwischenablage. Füge sie in der neuen App unter „Importieren“ ein.</p><button class="go" data-a="mclose">OK</button>`;render();}).catch(()=>{modal=`<h3>Daten kopieren</h3><p>Markiere den Text und kopiere ihn:</p><textarea class="imptx" readonly>${esc(tx)}</textarea><button class="go" data-a="mclose">Fertig</button>`;render();});}break;
   case'dimp':modal=`<h3>Daten importieren</h3><p>Wähle die Sicherungsdatei aus oder füge die kopierten Daten ein. Die Daten auf diesem Gerät werden dabei ersetzt.</p><input type="file" id="impf" accept=".json,application/json"><textarea class="imptx" id="impt" placeholder="…oder Daten hier einfügen"></textarea><div class="row"><button class="ghost" data-a="mclose">Abbrechen</button><button class="go" data-a="dimpgo">Importieren</button></div>`;render();break;
   case'dimpgo':{const f=document.getElementById('impf'),ta=document.getElementById('impt');const go=txt=>{const err=dataImport(txt);modal=err?`<h3>Import fehlgeschlagen</h3><p>${err}</p><button class="go" data-a="mclose">OK</button>`:`<h3>Import fertig</h3><p>${S.players.length} Spieler, ${S.games.length} Spiele, ${S.tours.length} Turniere${S.career?' und deine Karriere':''} sind übernommen und werden synchronisiert.</p><button class="go" data-a="mclose">OK</button>`;render();};
@@ -2410,6 +2499,7 @@ document.addEventListener('keydown',e=>{if(V!=='game'||!S.cur||e.target.tagName=
   let k=/^[0-9]$/.test(e.key)?e.key:NP[e.code]||null;const ent=e.key==='Enter'||e.code==='NumpadEnter',bs=e.key==='Backspace'||e.key==='Delete';
   /* Tastatur-Modus: beim ersten echten Tastendruck Zahlenfeld ausblenden, Scoreboard groß */
   {const kk=(e.key||'').toLowerCase();if(/^[0-9]$/.test(e.key)||/^Numpad/.test(e.code||'')||e.key==='Enter'||e.key==='Backspace'||kk==='c'||kk==='b'||kk==='r')kbdSet(true);}
+  if(LV.board&&!modal){if(e.key==='Enter'||e.code==='NumpadEnter'){e.preventDefault();lvConfirm();return;}if(/^[0-9]$/.test(e.key)){LV.board=false;LV.sel=-1;}}
   /* R = eingegebene Zahl ist der verbleibende Rest: geworfene Punkte = alter Rest − neuer Rest */
   if((e.key||'').toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(seqOn){clearTimeout(seqT);seqOn=false;const sq=$('#seq');if(sq)sq.innerHTML='';render();}
     const g=S.cur;if(!g||botT||!entry)return;const tp=turn(g);if(tp!==0&&g.mode!=='pvp')return;const r0=rem(g,tp),left=+entry;entry='';
