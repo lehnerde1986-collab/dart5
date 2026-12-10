@@ -9,7 +9,7 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;background:linear-g
 .who{margin:10px 0 4px;padding:10px 14px;border-radius:16px;background:#1c1d23;border:1px solid #2a2c33;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .who span{font:600 13px Inter;color:#9aa0aa}.who b{font:800 22px Barlow,sans-serif}.who em{font-style:normal;font:800 26px Barlow,sans-serif;color:#c9b2ff}
 .bd{flex:1;display:grid;place-items:center;min-height:0;padding:6px 0}
-.bd svg{width:min(100%,64svh);height:auto;touch-action:none;filter:drop-shadow(0 12px 30px rgba(0,0,0,.6))}
+.bd svg{width:min(100%,calc(100svh - 400px));min-width:240px;height:auto;touch-action:none;filter:drop-shadow(0 12px 30px rgba(0,0,0,.6))}
 .lbd{animation:lbin .4s cubic-bezier(.2,.9,.3,1.4) both;transform-box:fill-box;transform-origin:center}@keyframes lbin{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
 .ds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .dc{display:grid;justify-items:center;padding:8px 4px;border-radius:14px;background:#22232b;border:1.5px solid #34363f;min-height:64px}.dc small{font:600 11px Inter;color:#9aa0aa}.dc b{font:800 24px Barlow,sans-serif}.dc.em b{color:#4a4c57}
@@ -20,7 +20,7 @@ button:disabled{opacity:.4}
 .hint{color:#9aa0aa;font-size:12.5px;text-align:center;margin:8px 0 0}
 .msg{position:fixed;left:50%;top:70px;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:#3a2a5e;color:#fff;font:600 14px Inter;opacity:0;transition:.3s;pointer-events:none}.msg.on{opacity:1}
 </style></head><body>
-<div class="hd"><b>DART 5 · 2. Handy</b><span class="st" id="st">Verbinde …</span></div>
+<div class="hd"><b>DART 5 · 2. Handy <small style="font:600 10px Inter;color:#666">v202612102121</small></b><span class="st" id="st">Verbinde …</span></div>
 <div class="who"><div><span>Am Oche</span><br><b id="who">–</b></div><div style="text-align:right"><span>Rest</span><br><em id="rest">–</em></div></div>
 <div class="bd" id="bd"></div>
 <div class="ds" id="ds"></div>
