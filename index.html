@@ -2312,7 +2312,7 @@ const LB=(()=>{const ORD=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],R=
 const LV={board:false,conn:false,camTs:0,darts:[],sel:-1,s:null,un:[],fs:null,base:'',gone:new Set(),lastWho:'',note:''};
 function lvSid(){try{let s=localStorage.getItem('d5lives');if(!s){s=Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem('d5lives',s);}return s;}catch(e){return 'S1';}}
 const lvUrl=()=>{const u=new URL('kamera.html',location.href);u.search='';u.searchParams.set('k',window.D5LIVE.code());u.searchParams.set('s',LV.s||lvSid());return u.toString();};
-async function lvStart(){if(!window.D5LIVE||LV.fs)return;try{LV.s=lvSid();const fs=await window.D5LIVE.fs();LV.fs=fs;LV.base=`data/users/${window.D5LIVE.code()}/live/${LV.s}`;
+async function lvStart(){if(!window.D5LIVE||LV.fs)return;try{LV.s=lvSid();const fs=await window.D5LIVE.fs();LV.fs=fs;LV.base=`data/users/${window.D5LIVE.code()}/live_${LV.s}`;
     LV.err='';await fs.doc(LV.base).set({open:Date.now()},{merge:true});LV.un.push(fs.doc(LV.base).onSnapshot(d=>{const x=d.exists?d.data():{};LV.camTs=x.cam||0;const was=LV.conn;LV.conn=Date.now()-LV.camTs<75000;if(LV.conn&&!was){LV.board=true;}lvPaint();}));
     LV.un.push(fs.collection(LV.base+'/d').onSnapshot(q=>{const g=S.cur,mine=g&&!botT&&(g.mode==='pvp'||turn(g)===0);const ids=new Set(q.docs.map(d=>d.id));
       if(!mine&&q.docs.length){q.docs.forEach(d=>d.ref.delete().catch(()=>{}));LV.note='Der Bot ist dran – Wurf vom 2. Handy wurde ignoriert';lvPaint();return;}

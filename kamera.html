@@ -20,7 +20,7 @@ button:disabled{opacity:.4}
 .hint{color:#9aa0aa;font-size:12.5px;text-align:center;margin:8px 0 0}
 .msg{position:fixed;left:50%;top:70px;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:#3a2a5e;color:#fff;font:600 14px Inter;opacity:0;transition:.3s;pointer-events:none}.msg.on{opacity:1}
 </style></head><body>
-<div class="hd"><b>DART 5 · 2. Handy <small style="font:600 10px Inter;color:#666">v202612102121</small></b><span class="st" id="st">Verbinde …</span></div>
+<div class="hd"><b>DART 5 · 2. Handy <small style="font:600 10px Inter;color:#666">v202612102124</small></b><span class="st" id="st">Verbinde …</span></div>
 <div class="who"><div><span>Am Oche</span><br><b id="who">–</b></div><div style="text-align:right"><span>Rest</span><br><em id="rest">–</em></div></div>
 <div class="bd" id="bd"></div>
 <div class="ds" id="ds"></div>
@@ -53,7 +53,7 @@ function bad(step,e){console.log(step,e);$('st').innerHTML='Keine Verbindung';$(
 (async()=>{draw();if(K.length<11||!SID){$('st').textContent='Link unvollständig – QR-Code neu scannen';$('st').className='st err';return;}
   let step='Laden';
   try{if(!window.firebase)throw new Error('firebase is not defined');step='Start';if(!firebase.apps.length)firebase.initializeApp(CFG);
-    step='Anmelden';$('st').textContent='Anmelden …';await firebase.auth().signInAnonymously();fs=firebase.firestore();base=`data/users/${K}/live/${SID}`;
+    step='Anmelden';$('st').textContent='Anmelden …';await firebase.auth().signInAnonymously();fs=firebase.firestore();base=`data/users/${K}/live_${SID}`;
     step='Verbinden';$('st').textContent='Verbinde …';const beat=()=>fs.doc(base).set({cam:Date.now()},{merge:true});await beat();setInterval(()=>beat().catch(()=>{}),20000);
     fs.doc(base).onSnapshot(s=>{const x=s.data()||{};$('who').textContent=x.who||'–';$('rest').textContent=x.rest??'–';},e=>bad('Lesen',e));
     fs.collection(base+'/d').onSnapshot(s=>{darts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));draw();},e=>bad('Lesen',e));
