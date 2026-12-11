@@ -955,7 +955,11 @@ const syncCur=()=>{saveLocal();dbw(P()+'/current',{g:S.cur});};
 const syncTour=T=>{if(T.career||T.cpl)return syncCareer();T.ts=Date.now();saveLocal();dbw(P()+'/profile/tours/'+T.id,{t:T});};
 
 let cPL=false;
-const goTour=TT=>{if(TT&&TT.career){V='career';cEv=true;cPL=false;}else if(TT&&TT.cpl){V='career';cPL=true;cEv=false;}else V='tours';};
+/* Bin ich ausgeschieden, wird das Turnier sofort zu Ende simuliert (keine Sim-Knöpfe mehr nötig) */
+const tAutoEnd=TT=>{try{if(TT&&TT.out&&!TT.done&&TT.type!=='pl'&&!TT.cpl&&!(S.cur&&S.cur.tid===TT.id))stepTour(TT,'all');
+  /* Qualifier verloren: Hauptturnier ohne mich gleich mit durchsimulieren */
+  const C=S.career;if(TT&&TT.career&&TT.qual===1&&TT.done&&TT.champ!=='me'&&C&&C.cur&&C.cur.id===TT.id){const M=cBuild(C,false);M.noq=true;cOpen(M);stepTour(M,'all');}if(TT&&TT.career&&S.career&&typeof syncCareer==='function')syncCareer();}catch(e){console.log('autoEnd',e);}};
+const goTour=TT=>{tAutoEnd(TT);if(TT&&TT.career){V='career';cEv=true;cPL=false;}else if(TT&&TT.cpl){V='career';cPL=true;cEv=false;}else V='tours';};
 let cTab='home',cEv=false,cAll=false,seqOn=false,seqT=null;
 let tView=null,tSel=null,bFrom=null,plSel=null,pendP=0;
 let V='play',entry='',errMsg='',botT=null,modal=null,pendCo=null,statPid=null,statStart=null,statOut=null,editId=null,pTab=null,chartPts=[],ro=null,anim=false;
@@ -1759,7 +1763,7 @@ function vTour(T){const st=T.stages[T.si],m=userMatch(T),d=T.career?{n:T.name}:T
   if(m&&T.career&&!T.done)top+=simBox(T);
   if(T.cpl&&!T.done&&S.career&&!plIsDue(S.career,T)){const d=plDueIdx(T),ev=CAL[d];top=`<div class="nextm"><b>${plStLab(T)} folgt im ${ev?ev[2]:''}</b><p class="hint">Der Premier-League-Spieltag findet im Karrierekalender vor ${ev?esc(evName(ev[0],ev[1])):'dem nächsten Turnier'} statt. Spiel bis dahin deine Turniere weiter.</p></div>`;}
   else if(T.type==='pl'&&!T.done){const st2=T.stages[T.si],po=st2.night==null;top+=`<div class="nextm plsb"><b>${po?'Play-offs':'Spieltag '+(st2.night+1)+' von '+(T.nn||16)}</b><p class="hint">${po?'Halbfinale first to 10, Finale first to 11.':'Viertelfinale, Halbfinale und Finale, jeweils first to 6 Legs.'} Du kannst ${po?'die Play-offs':'den kompletten Spieltag'} auch simulieren${T.reg.me?', dann wird dein Match nach deiner aktuellen Form ausgewürfelt':''}.</p><div class="row"><button class="go" data-a="plsim">${po?'Play-offs simulieren':'Spieltag simulieren'}</button>${po||T.cpl?'':`<button class="ghost" data-a="plsimall">Bis zum Ende</button>`}</div></div>`;}
-  else if(T.out&&T.type!=='pl')top=`<div class="nextm"><b>${hums.length>1?'Keiner deiner Spieler ist mehr dabei':'Du bist ausgeschieden'}</b><p class="hint">${hums.length>1?'':esc(myResult(T))+'. '}Das Turnier läuft ohne dich weiter.</p><div class="row"><button class="ghost" data-a="tsim" data-v="round">Nächste Runde</button><button class="go" data-a="tsim" data-v="all">Bis zum Ende</button></div></div>`;
+  else if(T.out&&!T.done&&T.type!=='pl')top=`<div class="nextm"><b>${hums.length>1?'Keiner deiner Spieler ist mehr dabei':'Du bist ausgeschieden'}</b><p class="hint">${hums.length>1?'':esc(myResult(T))+'. '}Das Turnier läuft ohne dich weiter.</p><div class="row"><button class="ghost" data-a="tsim" data-v="round">Nächste Runde</button><button class="go" data-a="tsim" data-v="all">Bis zum Ende</button></div></div>`;
   if(T.type==='pl'&&T.tab){const o=plTable(T);body+=`<section class="card"><h2>Tabelle</h2><p class="hint">Spieltag ${Math.min(T.night+1,T.nn||16)} von ${T.nn||16} · Sieg 5 Punkte, Finale 3, Halbfinale 2</p><table class="lt"><tr><th>#</th><th>Spieler</th><th>Siege</th><th>Legs</th><th>Pkt</th></tr>${o.map((id,i)=>{const t=T.tab[id];return `<tr class="${isHum(T,id)?'me':''} ${i===3?'cut':''}"><td>${i+1}</td><td>${esc(tName(T,id))}</td><td>${t.nw}</td><td>${t.lw-t.ll>0?'+':''}${t.lw-t.ll}</td><td><b>${t.pts}</b></td></tr>`;}).join('')}</table></section>`;}
   if(T.stages[0].type==='grp'){const g0=T.stages[0];body+=`<section class="card"><h2>Gruppen</h2><div class="grps">${g0.groups.map(g=>{const o=grpTable(g0,g);return `<div class="grp"><b>Gruppe ${g.n}</b>${o.map((id,i)=>{const t=g.st[id];return `<div class="${isHum(T,id)?'me':''} ${i<(g0.adv||2)?'q':''}"><span>${esc(tName(T,id))}</span><span>${t.w} S · ${t.lw-t.ll>0?'+':''}${t.lw-t.ll}</span></div>`;}).join('')}</div>`;}).join('')}</div></section>`;}
   const ko=T.stages.filter(s=>s.type==='ko'),kst=ko[ko.length-1];
@@ -2450,7 +2454,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'plp':{const a=plSel.pro,k=+v,i=a.indexOf(k);if(i>=0)a.splice(i,1);else if(a.length+plSel.hum.length<8)a.push(k);render();}break;
   case'plcancel':plSel=null;render();break;
   case'plgo':{const sel=plSel;if(sel.hum.length+sel.pro.length!==8||!sel.hum.length)break;createTour(()=>{dropRunning();const T=newTour('pl',sel.hum[0],sel);plSel=null;if(!T)return;S.tours.push(T);stepTour(T,'user');tView=T.id;tSel=null;bFrom=null;drawLots(T);});}break;
-  case'topen':tView=v;tSel=null;bFrom=null;render();window.scrollTo(0,0);break;
+  case'topen':tView=v;tSel=null;bFrom=null;tAutoEnd(getT(v));render();window.scrollTo(0,0);break;
   case'plset':{const C=S.career;if(!C||!C.plg||C.plg.T)break;if(v==='do')C.plg.dout=true;else if(v==='so')C.plg.dout=false;else C.plg.start=+v.slice(1);syncCareer();render();}break;
   case'plstart':{const C=S.career;if(!C||!C.plg)break;if(!C.plg.T)plBuild(C);syncCareer();cEv=false;cPL=true;tView=C.plg.T.id;tSel=null;bFrom=null;render();window.scrollTo(0,0);}break;
   case'plopen':{const C=S.career;if(!C||!C.plg||!C.plg.T)break;cEv=false;cPL=true;tView=C.plg.T.id;tSel=null;bFrom=null;render();window.scrollTo(0,0);}break;
